@@ -158,6 +158,7 @@ OrbitGuard was built by **Harshith Pranav Praveen**, a high school student inter
 - Public orbital catalog data: [CelesTrak](https://celestrak.org/)
 - Space-weather data: NOAA Space Weather Prediction Center
 - 3D rendering: Three.js
+- Earth surface: [Three.js Earth atmosphere texture](https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg), compressed for the web.
 - Interface icons: [Lucide](public/lucide-LICENSE.txt). Self-hosted fonts and licenses are in [public/fonts](public/fonts).
 - Built and maintained by Harshith Pranav Praveen
 

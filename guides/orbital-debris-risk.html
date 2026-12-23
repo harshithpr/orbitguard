@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbital debris risk | OrbitGuard</title>
+  <meta name="description" content="What does a crowded orbit mean? Separate debris counts from collision probability using a catalog snapshot.">
+  <link rel="canonical" href="https://orbitguard.vercel.app/guides/orbital-debris-risk.html">
+  <meta property="og:title" content="Orbital debris risk | OrbitGuard">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://orbitguard.vercel.app/guides/orbital-debris-risk.html">
+  <meta property="og:description" content="What does a crowded orbit mean? Separate debris counts from collision probability using a catalog snapshot.">
+  <meta property="og:image" content="https://orbitguard.vercel.app/public/og-image.png">
+  <meta property="og:image:alt" content="OrbitGuard logo surrounded by blue orbital paths">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/public/logo.svg">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header><a href="/"><img src="/public/logo.svg" width="36" height="36" alt="">OrbitGuard</a></header>
+  <main>
+    <h1>Orbital debris risk</h1>
+    <p>What does a crowded orbit mean? Separate debris counts from collision probability using a catalog snapshot.</p>
+    <a class="action" href="/#dashboard">Open Orbit Dashboard</a>
+    <h2>Count the right objects</h2>
+    <p>Start with all objects in low Earth orbit. Note the snapshot date, then filter to debris. Repeat with rocket bodies. A spent stage and a fragment both matter to an operator, but the catalog puts them in different categories. Filtering only debris misses the stages.</p>
+    <h2>Look at both counts and shares</h2>
+    <p>Imagine one band with 200 fragments among 1,000 objects and another with 100 among 200. The first contains twice as many fragments, while the second has a larger debris share: 50% versus 20%. Report both values and keep the altitude intervals the same width.</p>
+    <h2>Why a crossing on the globe is not an alert</h2>
+    <p>The display uses illustrative positions. Two paths can cross on screen without the objects reaching the same place at the same time. A conjunction assessment would need time-specific trajectories and uncertainty information. Neither the catalog count nor the risk score supplies that.</p>
+    <p class="source">OrbitGuard uses a dated <a href="https://celestrak.org/satcat/">CelesTrak SATCAT</a> snapshot for catalog counts. Mission scenarios and scores are educational estimates.</p>
+  </main>
+  <nav aria-label="Related guides">
+    <a href="/guides/satellite-mission-design.html">Satellite mission design</a>
+    <a href="/guides/launch-impact-simulation.html">Launch impact simulation</a>
+    <a href="/guides/space-sustainability.html">Space sustainability</a>
+  </nav>
+</body>
+</html>

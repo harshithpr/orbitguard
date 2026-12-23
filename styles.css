@@ -2442,7 +2442,7 @@ td {
   font-size: 0.82rem;
 }
 
-.launch-phase-step span {
+.launch-phase-step > span:first-child {
   display: grid;
   place-items: center;
   width: 1.65rem;
@@ -2470,7 +2470,7 @@ td {
   border-color: color-mix(in srgb, var(--success) 38%, var(--line));
 }
 
-.launch-phase-step.complete span {
+.launch-phase-step.complete > span:first-child {
   background: color-mix(in srgb, var(--success) 28%, var(--ink));
   color: var(--text);
 }
@@ -2480,7 +2480,7 @@ td {
   background: color-mix(in srgb, var(--accent-soft) 78%, var(--panel-2));
 }
 
-.launch-phase-step.active span {
+.launch-phase-step.active > span:first-child {
   background: var(--accent);
   color: var(--bg-main);
 }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Launch impact simulation | OrbitGuard</title>
+  <meta name="description" content="Estimate how a launch changes an altitude band. Test the effect of an upper stage separately from the payloads.">
+  <link rel="canonical" href="https://orbitguard.vercel.app/guides/launch-impact-simulation.html">
+  <meta property="og:title" content="Launch impact simulation | OrbitGuard">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://orbitguard.vercel.app/guides/launch-impact-simulation.html">
+  <meta property="og:description" content="Estimate how a launch changes an altitude band. Test the effect of an upper stage separately from the payloads.">
+  <meta property="og:image" content="https://orbitguard.vercel.app/public/og-image.png">
+  <meta property="og:image:alt" content="OrbitGuard logo surrounded by blue orbital paths">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/public/logo.svg">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header><a href="/"><img src="/public/logo.svg" width="36" height="36" alt="">OrbitGuard</a></header>
+  <main>
+    <h1>Launch impact simulation</h1>
+    <p>Estimate how a launch changes an altitude band. Test the effect of an upper stage separately from the payloads.</p>
+    <a class="action" href="/#simulator">Open Launch Simulator</a>
+    <h2>Build a baseline</h2>
+    <p>Set a mission of 24 satellites at 550 km. Start with zero fragments and no upper stage left in orbit. Record the band population before launch and the number of objects added. Keep the same catalog snapshot for the next run.</p>
+    <h2>Change one decision</h2>
+    <p>Leave the upper stage in orbit and keep every other setting fixed. The second scenario adds 25 objects instead of 24. With a hypothetical starting population of 2,000, those increases are 1.25% and 1.20%, a difference of 0.05 percentage points. If the starting count is zero, compare absolute counts instead.</p>
+    <h2>Read the result carefully</h2>
+    <p>This percentage measures a change in object count, not a change in collision probability. The launch animation compresses the flight and illustrates deployment. Its velocity and clock are not vehicle performance predictions. Include your altitude, disposal assumptions and catalog date with any exported comparison.</p>
+    <p class="source">OrbitGuard uses a dated <a href="https://celestrak.org/satcat/">CelesTrak SATCAT</a> snapshot for catalog counts. Mission scenarios and scores are educational estimates.</p>
+  </main>
+  <nav aria-label="Related guides">
+    <a href="/guides/satellite-mission-design.html">Satellite mission design</a>
+    <a href="/guides/orbital-debris-risk.html">Orbital debris risk</a>
+    <a href="/guides/space-sustainability.html">Space sustainability</a>
+  </nav>
+</body>
+</html>

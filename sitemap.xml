@@ -2,8 +2,10 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://orbitguard.vercel.app/</loc>
-    <lastmod>2026-05-17</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
+    <lastmod>2026-12-23</lastmod>
   </url>
+  <url><loc>https://orbitguard.vercel.app/guides/satellite-mission-design.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/orbital-debris-risk.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/launch-impact-simulation.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/space-sustainability.html</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>

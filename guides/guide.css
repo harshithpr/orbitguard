@@ -1,0 +1,14 @@
+@font-face {font-family:Space;src:url(/public/fonts/space-grotesk.woff2);font-display:swap}
+body {background:#040912;color:#cbd8eb;font:1.07rem/1.65 Space, sans-serif;margin:0}
+main, header,nav {width:min(90%,44rem);margin:auto;padding:1.6rem 0}
+header,nav {display:flex;flex-wrap:wrap;gap:1rem;border-bottom:1px solid #24354b}
+header a {display:flex;align-items:center;gap:.7rem;font-size:1.3rem;font-weight:bold;color:white;text-decoration:none}
+h1,h2 {color:#f4f8ff;line-height:1.2}
+h1 {font-size:2.45rem;margin:0;overflow-wrap:anywhere}
+h2 {font-size:1.36rem;margin-top:2rem}
+a {color:#74caff;text-underline-offset:4px}
+a:hover {color:white}
+.action {display:inline-block;padding:.6rem 1rem;background:#73caff;color:#041222;border-radius:7px;text-decoration:none;font-weight:bold}
+.action:hover {background:#bce5ff;color:#041222}
+nav {border-top:1px solid #24354b;border-bottom:0;font-size:.95rem}
+.source {font-size:.95rem;color:#abbdd5}

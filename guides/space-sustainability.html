@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Space sustainability | OrbitGuard</title>
+  <meta name="description" content="How can two missions with the same payload count have different long-term impacts? Review lifetime, disposal and failure assumptions.">
+  <link rel="canonical" href="https://orbitguard.vercel.app/guides/space-sustainability.html">
+  <meta property="og:title" content="Space sustainability | OrbitGuard">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://orbitguard.vercel.app/guides/space-sustainability.html">
+  <meta property="og:description" content="How can two missions with the same payload count have different long-term impacts? Review lifetime, disposal and failure assumptions.">
+  <meta property="og:image" content="https://orbitguard.vercel.app/public/og-image.png">
+  <meta property="og:image:alt" content="OrbitGuard logo surrounded by blue orbital paths">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/public/logo.svg">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header><a href="/"><img src="/public/logo.svg" width="36" height="36" alt="">OrbitGuard</a></header>
+  <main>
+    <h1>Space sustainability</h1>
+    <p>How can two missions with the same payload count have different long-term impacts? Review lifetime, disposal and failure assumptions.</p>
+    <a class="action" href="/#report">Open Sustainability Report</a>
+    <h2>Follow a mission beyond deployment</h2>
+    <p>Consider two networks of twelve satellites, both designed to operate for five years. One has a funded disposal plan. The other has no way to move failed satellites. A launch-day count alone makes these networks look identical. A useful review asks what remains after operations end.</p>
+    <h2>Test a failure case</h2>
+    <p>Compare the same mission in the simulator with and without a deorbit plan. Then consider a separate example: ten satellites leave orbit on schedule but two remain for another decade. That adds twenty satellite-years of presence beyond the plan. This measure describes duration, not collision risk.</p>
+    <h2>Make the report reproducible</h2>
+    <p>Record the catalog date, altitude band, mission lifetime, retained stages and disposal assumptions. Identify which inputs are measured and which are design choices. OrbitGuard treats a plan as a scenario input. A favorable grade cannot certify successful disposal or regulatory compliance.</p>
+    <p class="source">OrbitGuard uses a dated <a href="https://celestrak.org/satcat/">CelesTrak SATCAT</a> snapshot for catalog counts. Mission scenarios and scores are educational estimates.</p>
+  </main>
+  <nav aria-label="Related guides">
+    <a href="/guides/satellite-mission-design.html">Satellite mission design</a>
+    <a href="/guides/orbital-debris-risk.html">Orbital debris risk</a>
+    <a href="/guides/launch-impact-simulation.html">Launch impact simulation</a>
+  </nav>
+</body>
+</html>

@@ -5051,438 +5051,13 @@ function syncRendererTarget() {
 }
 
 function createEarthTexture(THREE) {
-  const width = 2048;
-  const height = 1024;
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  const ocean = ctx.createLinearGradient(0, 0, 0, height);
-  ocean.addColorStop(0, "#0b2f5f");
-  ocean.addColorStop(0.18, "#0f5f9e");
-  ocean.addColorStop(0.5, "#0875aa");
-  ocean.addColorStop(0.78, "#0a4a82");
-  ocean.addColorStop(1, "#061f43");
-  ctx.fillStyle = ocean;
-  ctx.fillRect(0, 0, width, height);
-
-  for (let y = 0; y < height; y += 1) {
-    const latitude = Math.abs((y / height) * 2 - 1);
-    ctx.fillStyle = `rgb(255 255 255 / ${latitude * 0.095})`;
-    ctx.fillRect(0, y, width, 1);
-  }
-
-  drawDetailedEarthMap(ctx, width, height);
-  drawEarthCoastGlow(ctx, width, height);
-
-  ctx.strokeStyle = "rgb(255 255 255 / 0.06)";
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= width; x += width / 12) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-    ctx.stroke();
-  }
-  for (let y = height / 6; y < height; y += height / 6) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-    ctx.stroke();
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
-function createEarthBumpTexture(THREE) {
-  const width = 2048;
-  const height = 1024;
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#111827";
-  ctx.fillRect(0, 0, width, height);
-
-  const regions = [
-    [[-168, 68], [-145, 61], [-124, 50], [-126, 38], [-116, 31], [-100, 21], [-83, 25], [-72, 40], [-53, 48], [-61, 58], [-83, 66], [-116, 72]],
-    [[-86, 21], [-72, 18], [-62, 10], [-55, -2], [-48, -18], [-54, -36], [-69, -55], [-78, -35], [-81, -8]],
-    [[-12, 60], [8, 62], [32, 58], [45, 47], [30, 38], [10, 42], [-8, 50]],
-    [[-18, 35], [10, 38], [34, 31], [50, 12], [43, -16], [30, -35], [14, -35], [-5, -18], [-17, 7]],
-    [[36, 58], [67, 68], [104, 64], [142, 54], [158, 41], [143, 24], [118, 20], [100, 7], [78, 20], [56, 25], [42, 39]],
-    [[113, -12], [136, -10], [153, -24], [146, -39], [120, -35], [111, -22]],
-    [[-180, -70], [-120, -74], [-60, -69], [0, -73], [60, -69], [120, -74], [180, -70], [180, -90], [-180, -90]]
-  ];
-
-  for (const points of regions) {
-    ctx.beginPath();
-    points.forEach(([lon, lat], index) => {
-      const [x, y] = lonLatToCanvas(width, height, lon, lat);
-      if (index === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
-    });
-    ctx.closePath();
-    ctx.fillStyle = "#a6b080";
-    ctx.fill();
-  }
-
-  ctx.strokeStyle = "#f8fafc";
-  ctx.lineWidth = 4;
-  const mountainChains = [
-    [[-122, 55], [-112, 42], [-106, 31], [-100, 19]],
-    [[-78, 7], [-73, -10], [-70, -25], [-68, -45]],
-    [[7, 43], [16, 46], [27, 44], [38, 39]],
-    [[68, 35], [82, 32], [95, 29]]
-  ];
-  for (const chain of mountainChains) {
-    ctx.beginPath();
-    chain.forEach(([lon, lat], index) => {
-      const [x, y] = lonLatToCanvas(width, height, lon, lat);
-      if (index === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
-    });
-    ctx.stroke();
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
-function createEarthLightsTexture(THREE) {
-  const width = 2048;
-  const height = 1024;
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#000000";
-  ctx.fillRect(0, 0, width, height);
-
-  const clusters = [
-    [-74, 40.7, 28, 1.0],
-    [-118.2, 34.05, 20, 0.8],
-    [-95.37, 29.76, 18, 0.7],
-    [-0.12, 51.5, 28, 0.95],
-    [2.35, 48.85, 22, 0.75],
-    [31.24, 30.04, 18, 0.62],
-    [77.2, 28.6, 20, 0.7],
-    [116.4, 39.9, 26, 0.82],
-    [139.7, 35.7, 30, 0.95],
-    [151.2, -33.9, 16, 0.65],
-    [18.4, -33.9, 14, 0.5],
-    [-46.6, -23.55, 20, 0.75]
-  ];
-
-  ctx.save();
-  ctx.globalCompositeOperation = "lighter";
-  for (const [lon, lat, count, intensity] of clusters) {
-    const [cx, cy] = lonLatToCanvas(width, height, lon, lat);
-    for (let index = 0; index < count; index += 1) {
-      const angle = seededUnit(lon * 31 + lat * 17 + index) * Math.PI * 2;
-      const distance = seededUnit(lon * 47 + lat * 29 + index) ** 1.8 * 44;
-      const x = cx + Math.cos(angle) * distance;
-      const y = cy + Math.sin(angle) * distance * 0.56;
-      const radius = 1.1 + seededUnit(lon * 53 + index) * 2.8;
-      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius * 5);
-      gradient.addColorStop(0, `rgb(255 226 143 / ${0.42 * intensity})`);
-      gradient.addColorStop(1, "rgb(255 226 143 / 0)");
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(x, y, radius * 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 8;
-  return texture;
-}
-
-function drawDetailedEarthMap(ctx, width, height) {
-  const regions = [
-    {
-      color: "#328a5a",
-      points: [[-168, 68], [-145, 61], [-124, 50], [-126, 38], [-116, 31], [-100, 21], [-83, 25], [-72, 40], [-53, 48], [-61, 58], [-83, 66], [-116, 72]]
-    },
-    {
-      color: "#2f8154",
-      points: [[-86, 21], [-72, 18], [-62, 10], [-55, -2], [-48, -18], [-54, -36], [-69, -55], [-78, -35], [-81, -8]]
-    },
-    {
-      color: "#7fa05d",
-      points: [[-12, 60], [8, 62], [32, 58], [45, 47], [30, 38], [10, 42], [-8, 50]]
-    },
-    {
-      color: "#b99558",
-      points: [[-18, 35], [10, 38], [34, 31], [50, 12], [43, -16], [30, -35], [14, -35], [-5, -18], [-17, 7]]
-    },
-    {
-      color: "#3d8f5b",
-      points: [[36, 58], [67, 68], [104, 64], [142, 54], [158, 41], [143, 24], [118, 20], [100, 7], [78, 20], [56, 25], [42, 39]]
-    },
-    {
-      color: "#9f9d58",
-      points: [[67, 25], [81, 29], [89, 21], [82, 8], [72, 7], [68, 18]]
-    },
-    {
-      color: "#36875d",
-      points: [[96, 18], [110, 17], [122, 8], [112, -6], [101, 0]]
-    },
-    {
-      color: "#bc9652",
-      points: [[113, -12], [136, -10], [153, -24], [146, -39], [120, -35], [111, -22]]
-    },
-    {
-      color: "#e1eef8",
-      points: [[-55, 80], [-22, 76], [-19, 64], [-45, 59], [-64, 70]]
-    },
-    {
-      color: "#dbeafe",
-      points: [[-180, -70], [-120, -74], [-60, -69], [0, -73], [60, -69], [120, -74], [180, -70], [180, -90], [-180, -90]]
-    },
-    {
-      color: "#2f7d55",
-      points: [[-92, 18], [-78, 22], [-66, 18], [-61, 9], [-73, 7], [-84, 12]]
-    },
-    {
-      color: "#3c8a60",
-      points: [[46, -13], [50, -20], [49, -27], [44, -25], [43, -17]]
-    },
-    {
-      color: "#33845d",
-      points: [[120, 23], [124, 20], [122, 14], [119, 17]]
-    },
-    {
-      color: "#7f9f63",
-      points: [[138, 45], [146, 42], [144, 34], [136, 35]]
-    },
-    {
-      color: "#dbeafe",
-      points: [[-54, 83], [-30, 82], [-22, 76], [-42, 72], [-62, 76]]
-    }
-  ];
-
-  regions.forEach((region, index) => drawGeoRegion(ctx, width, height, region.points, region.color, index + 11));
-  drawEarthOceanDetail(ctx, width, height);
-  drawEarthMountainChains(ctx, width, height);
-  drawEarthPlaceMarkers(ctx, width, height);
-}
-
-function drawEarthCoastGlow(ctx, width, height) {
-  const coastlines = [
-    [[-168, 68], [-145, 61], [-124, 50], [-126, 38], [-116, 31], [-100, 21], [-83, 25], [-72, 40], [-53, 48], [-61, 58], [-83, 66], [-116, 72]],
-    [[-86, 21], [-72, 18], [-62, 10], [-55, -2], [-48, -18], [-54, -36], [-69, -55], [-78, -35], [-81, -8]],
-    [[-12, 60], [8, 62], [32, 58], [45, 47], [30, 38], [10, 42], [-8, 50]],
-    [[-18, 35], [10, 38], [34, 31], [50, 12], [43, -16], [30, -35], [14, -35], [-5, -18], [-17, 7]],
-    [[36, 58], [67, 68], [104, 64], [142, 54], [158, 41], [143, 24], [118, 20], [100, 7], [78, 20], [56, 25], [42, 39]],
-    [[113, -12], [136, -10], [153, -24], [146, -39], [120, -35], [111, -22]],
-    [[-180, -70], [-120, -74], [-60, -69], [0, -73], [60, -69], [120, -74], [180, -70]]
-  ];
-
-  ctx.save();
-  ctx.shadowColor = "rgb(147 197 253 / 0.72)";
-  ctx.shadowBlur = 7;
-  ctx.strokeStyle = "rgb(226 232 240 / 0.38)";
-  ctx.lineWidth = 2.2;
-
-  for (const coastline of coastlines) {
-    ctx.beginPath();
-    coastline.forEach(([lon, lat], index) => {
-      const [x, y] = lonLatToCanvas(width, height, lon, lat);
-      if (index === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
-    });
-    ctx.closePath();
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-function drawEarthOceanDetail(ctx, width, height) {
-  ctx.save();
-  ctx.strokeStyle = "rgb(147 197 253 / 0.12)";
-  ctx.lineWidth = 1;
-
-  for (let index = 0; index < 28; index += 1) {
-    const y = height * (0.18 + seededUnit(index + 31) * 0.64);
-    const x = seededUnit(index + 41) * width;
-    ctx.beginPath();
-    ctx.moveTo(x - 180, y);
-    ctx.bezierCurveTo(x - 70, y - 26, x + 82, y + 28, x + 230, y - 8);
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-function lonLatToCanvas(width, height, lon, lat) {
-  return [((lon + 180) / 360) * width, ((90 - lat) / 180) * height];
-}
-
-function drawGeoRegion(ctx, width, height, points, color, seed) {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.strokeStyle = "rgb(226 232 240 / 0.28)";
-  ctx.lineWidth = 1.25;
-  ctx.beginPath();
-
-  points.forEach(([lon, lat], index) => {
-    const [x, y] = lonLatToCanvas(width, height, lon, lat);
-    if (index === 0) {
-      ctx.moveTo(x, y);
-    } else {
-      ctx.lineTo(x, y);
+  const texture = new THREE.TextureLoader().load("public/globe.webp", () => {
+    if (state.mode === "simulator" && state.launchSequence.ready && !state.launchSequence.playing) {
+      setLaunchSequenceTime(state.launchSequence.clock, 0);
     }
   });
-
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.clip();
-
-  const xs = points.map(([lon, lat]) => lonLatToCanvas(width, height, lon, lat)[0]);
-  const ys = points.map(([lon, lat]) => lonLatToCanvas(width, height, lon, lat)[1]);
-  const minX = Math.min(...xs);
-  const maxX = Math.max(...xs);
-  const minY = Math.min(...ys);
-  const maxY = Math.max(...ys);
-
-  for (let index = 0; index < 32; index += 1) {
-    const x = minX + seededUnit(seed * 43 + index) * (maxX - minX);
-    const y = minY + seededUnit(seed * 59 + index) * (maxY - minY);
-    const rx = 8 + seededUnit(seed * 71 + index) * 26;
-    const ry = 2 + seededUnit(seed * 83 + index) * 9;
-    ctx.fillStyle = index % 4 === 0 ? "rgb(245 201 119 / 0.24)" : "rgb(52 211 153 / 0.16)";
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, seededUnit(seed * 97 + index) * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.restore();
-}
-
-function drawEarthMountainChains(ctx, width, height) {
-  const chains = [
-    [[-122, 55], [-112, 42], [-106, 31], [-100, 19]],
-    [[-78, 7], [-73, -10], [-70, -25], [-68, -45]],
-    [[7, 43], [16, 46], [27, 44], [38, 39]],
-    [[68, 35], [82, 32], [95, 29]]
-  ];
-
-  ctx.save();
-  ctx.strokeStyle = "rgb(248 250 252 / 0.22)";
-  ctx.lineWidth = 1.4;
-  ctx.setLineDash([3, 5]);
-
-  for (const chain of chains) {
-    ctx.beginPath();
-    chain.forEach(([lon, lat], index) => {
-      const [x, y] = lonLatToCanvas(width, height, lon, lat);
-      if (index === 0) {
-        ctx.moveTo(x, y);
-      } else {
-        ctx.lineTo(x, y);
-      }
-    });
-    ctx.stroke();
-  }
-
-  ctx.restore();
-}
-
-function drawEarthPlaceMarkers(ctx, width, height) {
-  const places = [
-    ["Tucson", -110.97, 32.22],
-    ["Madison", -86.75, 34.7],
-    ["Houston", -95.37, 29.76],
-    ["Cape Canaveral", -80.6, 28.4],
-    ["London", -0.12, 51.5],
-    ["Madrid", -3.7, 40.4],
-    ["Tokyo", 139.7, 35.7],
-    ["Sydney", 151.2, -33.9],
-    ["Svalbard", 15.6, 78.2]
-  ];
-
-  ctx.save();
-  ctx.font = "600 14px Space Grotesk, Arial, sans-serif";
-  ctx.textBaseline = "middle";
-
-  for (const [name, lon, lat] of places) {
-    const [x, y] = lonLatToCanvas(width, height, lon, lat);
-    const gradient = ctx.createRadialGradient(x, y, 0, x, y, 10);
-    gradient.addColorStop(0, "rgb(253 224 71 / 0.95)");
-    gradient.addColorStop(1, "rgb(253 224 71 / 0)");
-    ctx.fillStyle = gradient;
-    ctx.beginPath();
-    ctx.arc(x, y, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "rgb(255 255 255 / 0.78)";
-    ctx.fillRect(x - 1.4, y - 1.4, 2.8, 2.8);
-    ctx.fillStyle = "rgb(226 232 240 / 0.64)";
-    ctx.fillText(name, x + 5, y - 6);
-  }
-
-  ctx.restore();
-}
-
-function drawLandMass(ctx, width, height, lon, lat, rx, ry, color, seed) {
-  const centerX = ((lon + 180) / 360) * width;
-  const centerY = ((90 - lat) / 180) * height;
-  ctx.save();
-  ctx.translate(centerX, centerY);
-  ctx.rotate((seededUnit(seed) - 0.5) * 0.7);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-
-  const points = 28;
-  for (let index = 0; index <= points; index += 1) {
-    const angle = (index / points) * Math.PI * 2;
-    const wobble = 0.78 + seededUnit(seed * 97 + index) * 0.44;
-    const x = Math.cos(angle) * rx * wobble;
-    const y = Math.sin(angle) * ry * (0.72 + seededUnit(seed * 131 + index) * 0.42);
-    if (index === 0) {
-      ctx.moveTo(x, y);
-    } else {
-      ctx.lineTo(x, y);
-    }
-  }
-
-  ctx.closePath();
-  ctx.fill();
-  ctx.clip();
-
-  for (let index = 0; index < 18; index += 1) {
-    ctx.fillStyle = index % 3 === 0 ? "rgb(214 197 128 / 0.28)" : "rgb(116 172 96 / 0.28)";
-    ctx.beginPath();
-    ctx.ellipse(
-      (seededUnit(seed * 211 + index) - 0.5) * rx * 1.5,
-      (seededUnit(seed * 307 + index) - 0.5) * ry * 1.25,
-      rx * (0.08 + seededUnit(seed * 419 + index) * 0.16),
-      ry * (0.05 + seededUnit(seed * 503 + index) * 0.13),
-      seededUnit(seed * 601 + index) * Math.PI,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-  }
-
-  ctx.restore();
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 function lonLatToSpherePoint(lon, lat, radius) {
@@ -5587,16 +5162,16 @@ async function initOrbitScene() {
     const root = new THREE.Group();
     const container = activeOrbitContainer();
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     container.append(renderer.domElement);
     camera.position.set(0, 1.15, 7.3);
     camera.lookAt(0, 0, 0);
     root.rotation.x = -0.22;
     root.rotation.y = 0.16;
     scene.add(root);
-    scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+    scene.add(new THREE.AmbientLight(0xffffff, 1.65));
 
-    const light = new THREE.DirectionalLight(0xffffff, 1.35);
+    const light = new THREE.DirectionalLight(0xffffff, 2.35);
     light.position.set(3, 4, 5);
     scene.add(light);
 
@@ -5604,18 +5179,11 @@ async function initOrbitScene() {
     root.add(earthSystem);
 
     const earthTexture = createEarthTexture(THREE);
-    const earthBumpTexture = createEarthBumpTexture(THREE);
-    const earthLightsTexture = createEarthLightsTexture(THREE);
     const cloudTexture = createCloudTexture(THREE);
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(0.72, 128, 128),
+      new THREE.SphereGeometry(0.72, 80, 48),
       new THREE.MeshStandardMaterial({
         map: earthTexture,
-        bumpMap: earthBumpTexture,
-        bumpScale: 0.045,
-        emissive: 0xffd98a,
-        emissiveMap: earthLightsTexture,
-        emissiveIntensity: 0.22,
         roughness: 0.74,
         metalness: 0.05
       })
@@ -5623,11 +5191,17 @@ async function initOrbitScene() {
     earthSystem.add(earth);
 
     const atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(0.79, 64, 64),
-      new THREE.MeshBasicMaterial({
-        color: hexToNumber(readCssVar("--accent", "#60a5fa")),
+      new THREE.SphereGeometry(0.767, 64, 40),
+      new THREE.ShaderMaterial({
+        vertexShader: `varying float edge;
+          void main() {
+            vec4 view = modelViewMatrix * vec4(position, 1.);
+            edge = 1. - max(0., dot(normalMatrix * normal, normalize(-view.xyz)));
+            gl_Position = projectionMatrix * view;
+          }`,
+        fragmentShader: `varying float edge;
+          void main() { gl_FragColor = vec4(.19,.66,1.,.8 * edge * edge * edge); }`,
         transparent: true,
-        opacity: 0.18,
         depthWrite: false,
         blending: THREE.AdditiveBlending
       })
@@ -5635,7 +5209,7 @@ async function initOrbitScene() {
     earthSystem.add(atmosphere);
 
     const clouds = new THREE.Mesh(
-      new THREE.SphereGeometry(0.748, 128, 128),
+      new THREE.SphereGeometry(0.735, 80, 48),
       new THREE.MeshBasicMaterial({
         map: cloudTexture,
         transparent: true,
@@ -5716,7 +5290,7 @@ function addThreeRing(THREE, root, radius, color) {
   return ring;
 }
 
-function animateOrbitScene() {
+function animateOrbitScene(now) {
   state.three.animationId = null;
 
   if (!state.three.ready) {
@@ -5727,13 +5301,20 @@ function animateOrbitScene() {
     return;
   }
 
-  if (!state.display.reduceMotion) {
+  const elapsed = now - (state.three.lastDraw || 0);
+  if (elapsed < 15) {
+    state.three.animationId = requestAnimationFrame(animateOrbitScene);
+    return;
+  }
+  state.three.lastDraw = now;
+  const tick = Math.min(3, elapsed * .06);
+  if (!state.display.reduceMotion && !reducedMotionQuery.matches) {
     if (state.three.earth?.visible !== false) {
-      state.three.earth.rotation.y += 0.00055;
+      state.three.earth.rotation.y += 0.00055 * tick;
     }
 
     if (state.three.clouds?.visible !== false) {
-      state.three.clouds.rotation.y += 0.0009;
+      state.three.clouds.rotation.y += 0.0009 * tick;
     }
 
     if (state.three.environmentGroup) {
@@ -5759,7 +5340,8 @@ function animateOrbitScene() {
 }
 
 function startOrbitSceneAnimation() {
-  if (!state.three.ready || state.three.animationId || !["dashboard", "time"].includes(state.mode)) {
+  if (!state.three.ready || state.three.animationId || document.hidden ||
+      !["dashboard", "time"].includes(state.mode) || !visibleCanvases.has(activeOrbitContainer())) {
     return;
   }
 
@@ -6857,13 +6439,13 @@ function renderLaunchPhaseList() {
 
   elements.launchPhaseList.innerHTML = LAUNCH_SEQUENCE_PHASES.map(
     (phase, index) => `
-      <div class="launch-phase-step" data-launch-phase="${index}">
+      <button type="button" class="launch-phase-step" data-launch-phase="${index}" title="Jump to ${phase.name}">
         <span>${index + 1}</span>
-        <div>
+        <span class="phase-copy">
           <strong>${phase.name}</strong>
           <small>${formatMissionClock(phase.start)} - ${formatMissionClock(phase.end)}</small>
-        </div>
-      </div>
+        </span>
+      </button>
     `
   ).join("");
 }
@@ -7002,13 +6584,13 @@ async function initLaunchSequence() {
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1200);
     const root = new THREE.Group();
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     camera.position.set(0, 0.8, 8.3);
     camera.lookAt(0, 0, 0);
 
     scene.add(root);
-    scene.add(new THREE.AmbientLight(0x91b7ff, 0.68));
+    scene.add(new THREE.AmbientLight(0xb8d4ff, 1.2));
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
     keyLight.position.set(3.5, 4.2, 4.5);
@@ -7033,18 +6615,11 @@ async function initLaunchSequence() {
     scene.add(starField);
 
     const earthTexture = createEarthTexture(THREE);
-    const earthBumpTexture = createEarthBumpTexture(THREE);
-    const earthLightsTexture = createEarthLightsTexture(THREE);
     const earthCloudTexture = createCloudTexture(THREE);
     const earth = new THREE.Mesh(
       new THREE.SphereGeometry(5.6, 128, 128),
       new THREE.MeshStandardMaterial({
         map: earthTexture,
-        bumpMap: earthBumpTexture,
-        bumpScale: 0.075,
-        emissive: 0xffd98a,
-        emissiveMap: earthLightsTexture,
-        emissiveIntensity: 0.18,
         roughness: 0.74,
         metalness: 0.03,
         transparent: true,
@@ -7527,7 +7102,12 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
 
   updateLaunchSatellites(clampedTime, launchComplete);
   updateLaunchCamera(clampedTime, maxQShake);
-  updateLaunchSequenceUi(clampedTime, phase);
+  if (!deltaSeconds || !viz.playing || phase.name !== viz.lastPhase ||
+      Math.abs(clampedTime - viz.lastTelemetryTime) >= .08) {
+    viz.lastPhase = phase.name;
+    viz.lastTelemetryTime = clampedTime;
+    updateLaunchSequenceUi(clampedTime, phase);
+  }
   viz.renderer.render(viz.scene, viz.camera);
 }
 
@@ -7678,7 +7258,7 @@ function animateLaunchSequence(now = performance.now()) {
   const deltaSeconds = Math.min(0.05, (now - (viz.lastFrame || now)) / 1000);
   viz.lastFrame = now;
 
-  if (viz.playing && !state.display.reduceMotion) {
+  if (viz.playing) {
     viz.clock += deltaSeconds;
 
     if (viz.clock > LAUNCH_SEQUENCE_DURATION) {
@@ -7688,13 +7268,14 @@ function animateLaunchSequence(now = performance.now()) {
   }
 
   setLaunchSequenceTime(viz.clock, deltaSeconds);
-  viz.animationId = window.requestAnimationFrame(animateLaunchSequence);
+  if (viz.playing) viz.animationId = window.requestAnimationFrame(animateLaunchSequence);
 }
 
 function startLaunchSequenceAnimation() {
   const viz = state.launchSequence;
 
-  if (!viz.ready || viz.animationId || state.mode !== "simulator") {
+  if (!viz.ready || viz.animationId || state.mode !== "simulator" || document.hidden ||
+      !visibleCanvases.has(elements.launchSequenceViewport)) {
     return;
   }
 
@@ -7723,6 +7304,7 @@ function resizeLaunchSequence() {
 
   if (viz.ready) {
     viz.camera.aspect = rect.width / Math.max(1, rect.height);
+    viz.camera.fov = Math.min(68, 45 / Math.max(.6, Math.min(1, viz.camera.aspect / 1.24)));
     viz.camera.updateProjectionMatrix();
     viz.renderer.setSize(rect.width, rect.height, false);
     setLaunchSequenceTime(viz.clock || 0, 0);
@@ -8757,6 +8339,14 @@ function wireEncyclopediaControls() {
 
 function wireLaunchSequenceControls() {
   renderLaunchPhaseList();
+  if (state.display.reduceMotion || reducedMotionQuery.matches) state.launchSequence.playing = false;
+  elements.launchPhaseList.addEventListener("click", event => {
+    const button = event.target.closest("[data-launch-phase]");
+    if (!button) return;
+    state.launchSequence.clock = LAUNCH_SEQUENCE_PHASES[button.dataset.launchPhase].start;
+    state.launchSequence.playing = false;
+    setLaunchSequenceTime(state.launchSequence.clock, 0);
+  });
 
   elements.launchPlayPause?.addEventListener("click", () => {
     const viz = state.launchSequence;
@@ -8770,6 +8360,7 @@ function wireLaunchSequenceControls() {
     elements.launchPlayPause.textContent = viz.playing ? "Pause" : "Play";
     initLaunchSequence();
     setLaunchSequenceTime(viz.clock || 0, 0);
+    startLaunchSequenceAnimation();
   });
 
   elements.launchRestart?.addEventListener("click", () => {
@@ -8778,6 +8369,7 @@ function wireLaunchSequenceControls() {
     state.launchSequence.lastFrame = performance.now();
     initLaunchSequence();
     setLaunchSequenceTime(0, 0);
+    startLaunchSequenceAnimation();
   });
 
   elements.launchScrubber?.addEventListener("input", () => {
@@ -8864,12 +8456,17 @@ function observeMissionCanvases() {
       if (isIntersecting) visibleCanvases.add(target);
       else visibleCanvases.delete(target);
     }
+    if (visibleCanvases.has(activeOrbitContainer())) startOrbitSceneAnimation();
+    else stopOrbitSceneAnimation();
+    if (visibleCanvases.has(elements.launchSequenceViewport)) startLaunchSequenceAnimation();
+    else stopLaunchSequenceAnimation();
     if (visibleCanvases.has(elements.missionReplayCanvas)) startMissionReplayLoop();
     else stopMissionReplayLoop();
     if (hasVisiblePreview()) startTrafficAnimationLoop();
     else stopTrafficAnimationLoop();
   });
-  for (const canvas of [elements.missionReplayCanvas, elements.studioPreviewCanvas, elements.trafficMapCanvas, elements.trafficRadarCanvas]) {
+  for (const canvas of [elements.orbitScene, elements.timeOrbitScene, elements.launchSequenceViewport,
+    elements.missionReplayCanvas, elements.studioPreviewCanvas, elements.trafficMapCanvas, elements.trafficRadarCanvas]) {
     observer.observe(canvas);
   }
   reducedMotionQuery.addEventListener("change", () => {
@@ -9527,14 +9124,15 @@ function setupInteractiveSpaceEffects() {
     cursor.style.top = `${pointer.y}px`;
     setCursorState();
 
-    if (state.mode !== "home") {
+    const backdrop = !["home", "simulator", "dashboard"].includes(state.mode);
+    if (backdrop) {
       context.clearRect(0, 0, width, height);
       drawNebula(renderTime, interactive);
       drawStars(renderTime, interactive);
       drawSingularityLens(renderTime, interactive);
     }
 
-    if (reduceMotion || (state.mode === "home" && (!interactive ||
+    if (reduceMotion || (!backdrop && (!interactive ||
         Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) < .2))) return;
     state.spaceEffects.animationId = requestAnimationFrame(drawFrame);
   }
@@ -9558,7 +9156,7 @@ function setupInteractiveSpaceEffects() {
     pointer.targetY = event.clientY;
     pointer.active = true;
     cursor.classList.toggle("interface-hover", Boolean(event.target.closest("button, a, input, select, textarea, label")));
-    if (state.mode !== "home") {
+    if (!["home", "simulator", "dashboard"].includes(state.mode)) {
       document.documentElement.style.setProperty("--space-x", `${(event.clientX / Math.max(window.innerWidth, 1)) * 100}%`);
       document.documentElement.style.setProperty("--space-y", `${(event.clientY / Math.max(window.innerHeight, 1)) * 100}%`);
     }

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Satellite mission design | OrbitGuard</title>
+  <meta name="description" content="How many satellites does a mission need? Compare coverage, cost and disposal plans before choosing a constellation.">
+  <link rel="canonical" href="https://orbitguard.vercel.app/guides/satellite-mission-design.html">
+  <meta property="og:title" content="Satellite mission design | OrbitGuard">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://orbitguard.vercel.app/guides/satellite-mission-design.html">
+  <meta property="og:description" content="How many satellites does a mission need? Compare coverage, cost and disposal plans before choosing a constellation.">
+  <meta property="og:image" content="https://orbitguard.vercel.app/public/og-image.png">
+  <meta property="og:image:alt" content="OrbitGuard logo surrounded by blue orbital paths">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/public/logo.svg">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+  <header><a href="/"><img src="/public/logo.svg" width="36" height="36" alt="">OrbitGuard</a></header>
+  <main>
+    <h1>Satellite mission design</h1>
+    <p>How many satellites does a mission need? Compare coverage, cost and disposal plans before choosing a constellation.</p>
+    <a class="action" href="/#studio">Open Mission Design Studio</a>
+    <h2>Start with a requirement</h2>
+    <p>An imaging team might need a view of one region every morning. An internet provider might need continuous service. Both can ask for more coverage, but a daily image and a continuous connection are different requirements. Write down the smallest gap in service your users can accept.</p>
+    <h2>Compare two rankings</h2>
+    <p>In Mission Design Studio, choose one objective and target region. Record the top design, its altitude and satellite count. Increase the importance of coverage, then repeat with sustainability as the main priority. A change in ranking tells you which tradeoff matters to the model. It does not prove a design meets your requirement.</p>
+    <h2>Check the weakest assumption</h2>
+    <p>The options are templates. Coverage is a relative score, not a percentage of time a receiver has service. For imaging, ask for revisit intervals at the actual target coordinates. For communications, check line of sight, link margins and outages before treating a design as feasible.</p>
+    <p class="source">OrbitGuard uses a dated <a href="https://celestrak.org/satcat/">CelesTrak SATCAT</a> snapshot for catalog counts. Mission scenarios and scores are educational estimates.</p>
+  </main>
+  <nav aria-label="Related guides">
+    <a href="/guides/orbital-debris-risk.html">Orbital debris risk</a>
+    <a href="/guides/launch-impact-simulation.html">Launch impact simulation</a>
+    <a href="/guides/space-sustainability.html">Space sustainability</a>
+  </nav>
+</body>
+</html>

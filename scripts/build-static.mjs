@@ -10,6 +10,7 @@ await cp("src", "dist/src", { recursive: true });
 await cp("data", "dist/data", { recursive: true });
 await cp("public", "dist/public", { recursive: true });
 await cp("docs", "dist/docs", { recursive: true });
+await cp("guides", "dist/guides", { recursive: true });
 await rm("dist/src/.DS_Store", { force: true });
 
 try {
