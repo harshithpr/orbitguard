@@ -31,7 +31,7 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
-![OrbitGuard social preview](assets/social-preview.png)
+![OrbitGuard spacecraft spotlight and catalog snapshot](assets/homepage.png)
 
 ## Overview
 
@@ -41,11 +41,12 @@ OrbitGuard is not an operational collision-avoidance product. It is a transparen
 
 ## Key Features
 
-- **Cinematic brand intro** with the official OrbitGuard logo, subtle star motion, orbit lines, mission-status text, and a fast skip path.
+- **Spacecraft Spotlight** with the ISS, Hubble, Landsat 8, Tiangong and NOAA 20. The orbital paths are illustrative. Altitude, inclination and orbital period come from the dated CelesTrak snapshot.
+- **Catalog shortcuts** that open filtered dashboard views. The small charts group objects still in the catalog by launch year, not past annual totals.
 - **Autonomous Mission Design Studio** for generating satellite mission architectures, comparing tradeoffs, previewing orbit designs, saving scenarios, and exporting reports.
 - **Live Orbit Dashboard** for exploring CelesTrak catalog summaries, object classes, crowded altitude shells, risk bands, and a 3D Earth orbit viewer.
 - **Launch Impact Simulator** for testing satellite count, altitude, inclination, mission lifetime, fragments, deorbit planning, and rocket-body disposal.
-- **Mission Replay Mode** for watching simulated launch phases, orbit insertion, payload deployment, risk changes, and mission autopsy summaries.
+- **[Mission Replay](https://orbitguard.vercel.app/#replay)** with a scrubbable flight path, payload deployment, risk changes and a downloadable mission autopsy.
 - **Space Traffic Control Center** for simulated conjunction alerts, avoidance maneuvers, orbital health maps, traffic forecasts, operator views, and command logs.
 - **Weather Ops** for NOAA space-weather data and ground-station weather effects on drag, communications, optical tracking, and laser-link reliability.
 - **Space Encyclopedia** with 200 curated aerospace topics, search/filtering, on-demand article generation, browser caching, and live-data fact checks.
@@ -53,9 +54,9 @@ OrbitGuard is not an operational collision-avoidance product. It is a transparen
 
 ## Screenshots
 
-| Homepage | Mission Design Studio |
+| Mission Replay | Mission Design Studio |
 | --- | --- |
-| ![OrbitGuard homepage](assets/homepage.png) | ![Mission Design Studio](assets/mission-design-studio.png) |
+| ![Mission Replay](assets/mission-replay.png) | ![Mission Design Studio](assets/mission-design-studio.png) |
 
 | Orbit Dashboard | Launch Simulator |
 | --- | --- |
@@ -157,6 +158,7 @@ OrbitGuard was built by **Harshith Pranav Praveen**, a high school student inter
 - Public orbital catalog data: [CelesTrak](https://celestrak.org/)
 - Space-weather data: NOAA Space Weather Prediction Center
 - 3D rendering: Three.js
+- Interface icons: [Lucide](public/lucide-LICENSE.txt). Self-hosted fonts and licenses are in [public/fonts](public/fonts).
 - Built and maintained by Harshith Pranav Praveen
 
 ## Final Testing Checklist
@@ -167,7 +169,7 @@ Before sharing a new version publicly:
 - Run `npm run check`
 - Run `npm run build`
 - Open the local site at `http://localhost:4173`
-- Confirm the intro, skip button, navigation tabs, display drawer, About page, 3D previews, and exports work
+- Check spacecraft details, pause/resume, filtered catalog shortcuts, navigation, display settings, 3D previews and exports
 - Confirm `/api/v1/health` and `/api/v1/catalog/live-status` return healthy JSON
 - Check desktop and mobile widths for overflow, overlapping text, and oversized controls
 - Check the browser console for new errors

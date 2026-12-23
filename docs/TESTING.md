@@ -244,7 +244,11 @@ Expected:
 
 Expected:
 
-- The intro finishes in under five seconds, and `Skip Intro` works immediately
+- Home opens without a blocking intro. Its orbits can be paused and start paused with reduced motion enabled.
+- Previous and Next cycle through the five featured spacecraft. Selecting a spacecraft shows its catalog details. Escape closes the dialog.
+- Each catalog counter opens the matching filtered dashboard with the same object count.
+- A direct link such as `/#replay` survives a reload. Back and Forward restore the previous workspace.
+- Scrubbing to the same replay time restores the same flight path and objects. Pause freezes the entire scene.
 - Home, Dashboard, Mission Design Studio, Simulator, Reports, and About stay inside the viewport with no horizontal scrolling
 - The Display drawer opens from the right, closes cleanly, and does not permanently cover the main navigation
 - Mission Design Studio's 3D preview remains locked inside its card instead of expanding down the page

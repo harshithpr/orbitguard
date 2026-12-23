@@ -1,0 +1,625 @@
+/* Shared masthead and the orbit overview */
+:root {
+  --shell-width: min(1320px, 88%);
+  --flight-blue: #63bdff;
+  --space: #040912;
+  --hairline: rgb(145 181 223 / 20%);
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  color: #f4f8ff;
+  background: rgb(5 11 21 / 96%);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.mast, #site-nav, .mast-actions, .brand, .repo-link, #site-nav a, #site-nav summary,
+.mast-actions button, .scene-controls, .hero-commands, .tools-heading, .craft-actions,
+.home-mode button, .snapshot-stat span {
+  display: flex;
+  align-items: center;
+}
+
+.mast, .hero-inner, .snapshot, .tools-section {
+  width: var(--shell-width);
+  margin-inline: auto;
+}
+
+.mast {
+  min-height: 4.65rem;
+  gap: 1.25rem;
+  justify-content: space-between;
+}
+
+.mast a {
+  text-decoration: none;
+  color: inherit;
+}
+
+.brand {
+  font-size: 1.45rem;
+  font-weight: 700;
+  gap: .5rem;
+}
+
+.brand img {
+  width: 2.55rem;
+  height: auto;
+  margin-left: -.28rem;
+}
+
+#site-nav {
+  align-self: stretch;
+  gap: clamp(1rem, 2.1vw, 2.2rem);
+  font-size: .94rem;
+  font-weight: 500;
+  color: #b6c3d9;
+}
+
+#site-nav a, #site-nav summary {
+  min-height: 2.75rem;
+  height: 100%;
+  gap: .37rem;
+  cursor: pointer;
+  list-style: none;
+  position: relative;
+  transition: color .18s;
+}
+
+#site-nav summary::-webkit-details-marker { display: none; }
+#site-nav details { position: relative; height: 100%; }
+#site-nav summary .icon { width: .85rem; transition: transform .18s; }
+#site-nav details[open] summary .icon { transform: rotate(180deg); }
+#site-nav [aria-current], #site-nav details:has([aria-current]) summary,
+#site-nav a:hover, #site-nav summary:hover, .mast-actions a:hover {
+  color: var(--flight-blue);
+}
+
+#site-nav > [aria-current]::after, #site-nav details:has([aria-current]) summary::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--flight-blue);
+  box-shadow: 0 0 14px #37a2ff80;
+}
+
+#site-nav details div {
+  position: absolute;
+  top: calc(100% - .2rem);
+  left: -.9rem;
+  min-width: 15rem;
+  background: #0b1628;
+  border: 1px solid #273b52;
+  border-radius: 8px;
+  padding: .35rem;
+  box-shadow: 0 14px 40px #0009;
+  animation: arrive .18s ease-out;
+}
+
+#site-nav details a { gap: .7rem; padding: .5rem .75rem; border-radius: 5px; }
+#site-nav details a:hover { background: #172840; }
+#site-nav details a .icon { width: 1.05rem; }
+.mast-actions { gap: .8rem; }
+.mast-actions time {
+  display: flex;
+  align-items: center;
+  gap: .52rem;
+  color: #c7d5ea;
+  font: 500 .76rem var(--font-mono);
+}
+
+.mast-actions time::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #63edbc;
+  box-shadow: 0 0 10px #56f5b580;
+}
+
+.mast-actions button, .home-mode button {
+  justify-content: center;
+  background: none;
+  color: inherit;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  font-weight: 600;
+  transition: color .18s, background-color .18s, border-color .18s, transform .18s;
+}
+
+.mast-actions button, .scene-controls button, #craftDetails form button {
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 50%;
+}
+
+.mast-actions button:hover, .scene-controls button:hover, #craftDetails form button:hover {
+  background: #ffffff15;
+  color: var(--flight-blue);
+}
+
+.mast-actions .repo-link {
+  font-size: .86rem;
+  font-weight: 600;
+  border: 1px solid #ffffff36;
+  border-radius: 8px;
+  gap: .55rem;
+  padding: .57rem .8rem;
+}
+
+.repo-link .icon:last-child { width: .85rem; color: #a6b5c8; }
+#navToggle, #navToggle[aria-expanded="false"] .icon:last-child, #navToggle[aria-expanded="true"] .icon:first-child { display: none; }
+
+body.home-active {
+  background: var(--space);
+  color: #f3f7ff;
+}
+
+.home-active .space-backdrop { display: none; }
+.home-active main { width: 100%; padding: 0; }
+.home-active footer { color: #a3b4ce; border-top: 1px solid var(--hairline); }
+.home-active footer a { color: var(--flight-blue); }
+.home-mode { overflow: clip; }
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #020610;
+}
+
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../public/stars.webp") center / 960px auto repeat;
+  opacity: .56;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.hero-inner {
+  min-height: clamp(500px, 41vw, 660px);
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.hero-copy { position: relative; width: 48%; padding-block: 3.15rem; }
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  margin: 0;
+  color: #73cbff;
+  font: 600 .79rem/1.6 var(--font-mono);
+  text-transform: uppercase;
+}
+.kicker::before { content: ""; height: 2px; width: 2rem; background: currentColor; }
+
+.hero-copy h1 {
+  margin: 1.05rem 0 1.2rem;
+  font-size: 6rem;
+  line-height: 1.04;
+  font-weight: 700;
+  color: #f9fbff;
+}
+.hero-copy h1 span { color: var(--flight-blue); }
+
+.hero-lede {
+  margin: 0;
+  max-width: 29rem;
+  color: #bdcbe0;
+  font-size: 1.18rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.hero-commands { flex-wrap: wrap; gap: .85rem; margin: 2rem 0 1.45rem; }
+.hero-commands button {
+  border-radius: 8px;
+  padding: .85rem 1.26rem;
+  min-height: 3.12rem;
+  gap: .72rem;
+  font-size: .97rem;
+  font-weight: 700;
+  border: 1px solid #465770;
+  background: #0b1321d6;
+}
+.hero-commands button:first-child {
+  color: #041324;
+  background: #67c1ff;
+  border-color: #85d1ff;
+  box-shadow: 0 4px 24px #189bff25;
+}
+.hero-commands button:hover { border-color: var(--flight-blue); transform: translateY(-2px); }
+.hero-commands .icon { transition: transform .18s; }
+.hero-commands button:first-child:hover .icon { transform: translateX(3px); }
+.hero-commands button:last-child:hover .icon { transform: translate(2px, -2px); }
+
+#dataSource {
+  gap: .6rem;
+  color: #a6b8ce;
+  font-size: .85rem;
+  font-weight: 500;
+  min-height: 2rem;
+  text-align: left;
+}
+#dataSource::before {
+  content: "";
+  flex-shrink: 0;
+  width: .95rem;
+  height: .95rem;
+  background: currentColor;
+  mask: url("../public/refresh.svg") center / contain no-repeat;
+}
+#dataSource:hover { color: white; }
+#dataSource:disabled { cursor: progress; }
+#dataSource:disabled::before { animation: check-catalog 1.6s linear infinite; }
+#dataSource.is-error { color: #ffb2a5; }
+@keyframes check-catalog { to { transform: rotate(360deg); } }
+
+.orbital-scene {
+  position: absolute;
+  inset: 0 -2% 0 47%;
+  pointer-events: none;
+}
+.orbital-image {
+  width: 118%;
+  aspect-ratio: 1.5;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+#homeEarth, #orbitalPaths {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#homeEarth {
+  /* The full frame includes the twilight atmosphere and nearby stars. */
+  mask-image: radial-gradient(ellipse 49% 73% at 50% 50%, #000 62%, transparent 100%);
+}
+.orbital-scene button { pointer-events: auto; }
+.orbital-scene .spacecraft-tag {
+  position: absolute;
+  left: 74%;
+  top: 19%;
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: .5rem;
+  row-gap: .12rem;
+  align-items: center;
+  padding: .48rem .77rem;
+  background: rgb(6 18 34 / 89%);
+  border: 1px solid #80c3ff7a;
+  border-radius: 6px;
+  text-align: left;
+  color: white;
+  line-height: 1.3;
+  font-size: .9rem;
+}
+.spacecraft-tag .icon { width: .89rem; height: .89rem; color: var(--flight-blue); }
+.spacecraft-tag small {
+  grid-column: span 2;
+  font: 500 .72rem var(--font-mono);
+  color: #8ed9ff;
+}
+.spacecraft-tag::before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  width: 3.3rem;
+  background: #a5dbffb8;
+  right: 100%;
+  top: 65%;
+  transform-origin: right;
+  transform: rotate(-32deg);
+}
+.spacecraft-tag::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  left: calc(-2.8rem - 4px);
+  top: calc(65% + 1.75rem - 4px);
+  background: #ecfbff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #56bcff66, 0 0 12px 5px #009bff;
+}
+.spacecraft-tag:hover { border-color: #7ecaff; background: #102642; transform: none; }
+.spacecraft-tag:disabled { visibility: hidden; }
+
+.scene-controls {
+  position: absolute;
+  bottom: 5%;
+  right: 3.6%;
+  border: 1px solid #a0c5ff42;
+  border-radius: 2rem;
+  background: #061022cf;
+  padding: 0 .22rem;
+}
+.scene-controls .icon { width: 1.05rem; }
+#motionToggle .icon { width: .98rem; fill: currentColor; }
+#motionToggle:not(.paused) .icon:last-child, #motionToggle.paused .icon:first-child { display: none; }
+
+.snapshot {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--hairline);
+  padding-block: 1.75rem;
+}
+.snapshot .snapshot-stat {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  justify-items: start;
+  gap: .45rem 1rem;
+  padding: .25rem 11%;
+  font-size: .94rem;
+  font-weight: 500;
+  border-left: 1px solid var(--hairline);
+  font-variant-numeric: tabular-nums;
+  --trace: #6dbbff;
+}
+.snapshot-stat:first-child { padding-left: 0; border: 0; }
+.snapshot-stat:last-child { padding-right: 0; --trace: #f7b264; }
+.snapshot-stat:nth-child(2) { --trace: #60e0d0; }
+.snapshot-stat:nth-child(3) { --trace: #ff8695; }
+.snapshot-stat span { gap: .61rem; grid-column: 1/-1; color: #c4d0e5; }
+.snapshot-stat .icon { color: var(--trace); width: 1.32rem; height: 1.32rem; }
+.snapshot-stat strong { font-size: 2.1rem; line-height: 1.16; }
+.snapshot-stat .history-line { width: 100%; max-width: 7.6rem; justify-self: end; color: var(--trace); }
+.snapshot-stat:hover strong { color: var(--trace); }
+.snapshot-stat:disabled { cursor: wait; }
+.history-line path:last-child { animation: trace 1.5s ease-out; }
+@keyframes trace { from { stroke-dashoffset: 1; } }
+
+.tools-section { padding-block: 2.5rem 3.6rem; }
+.tools-heading { justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.tools-heading h2 { font-size: 1.65rem; margin: 0; }
+#allTools { color: #8fcfff; gap: .6rem; font-size: .93rem; min-height: 2.5rem; }
+#allTools .icon { width: 1.08rem; }
+.featured-tools, #moreTools:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.tools-section .tool-link {
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  text-align: left;
+  padding: 1.35rem;
+  justify-content: start;
+  gap: .85rem;
+  background-color: #0a1422;
+}
+.tool-link .icon:first-child { color: #8bcaff; width: 1.5rem; height: 1.5rem; }
+.tool-link .icon:last-child { margin-left: auto; transition: transform .18s; }
+.tool-link:hover .icon:last-child { transform: translate(2px, -2px); }
+.tools-section .tool-link:hover { border-color: #8bcaff9c; filter: none; transform: translateY(-3px); }
+.featured-tools .tool-link {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  min-height: 10.5rem;
+  font-size: 1.25rem;
+  text-shadow: 0 1px 6px #000;
+}
+.featured-tools .tool-link::before, .featured-tools .tool-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.featured-tools .tool-link::before {
+  background: var(--tool-art) 70% center / cover;
+  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.featured-tools .tool-link::after { background: linear-gradient(10deg, #050b16fa, #050b1691 30%, transparent 75%); }
+.featured-tools .tool-link:hover::before { transform: scale(1.06); }
+.featured-tools [data-mode="studio"] { --tool-art: url("../public/studio.webp"); }
+.featured-tools [data-mode="simulator"] { --tool-art: url("../public/simulator.webp"); }
+.featured-tools [data-mode="traffic"] { --tool-art: url("../public/traffic.webp"); }
+.featured-tools .icon:first-child { width: 1.7rem; height: 1.7rem; color: white; }
+.featured-tools .icon:last-child { position: absolute; right: 1.28rem; bottom: 1.45rem; }
+.featured-tools span { padding-right: 1.7rem; }
+#moreTools { margin-top: 1.25rem; animation: arrive .25s ease-out; }
+
+#craftDetails {
+  background: #091323;
+  color: #f1f6ff;
+  width: min(28rem, 92%);
+  border: 1px solid #344d6a;
+  border-radius: 12px;
+  padding: 1.6rem;
+  margin: auto;
+  box-shadow: 0 24px 64px #0007;
+}
+#craftDetails[open] { animation: arrive .2s ease-out; }
+#craftDetails::backdrop { background: rgb(1 5 14 / 78%); }
+#craftDetails form { float: right; }
+#craftDetails h2 { font-size: 1.65rem; margin: .4rem 0; }
+#craftDetails p:not(.eyebrow) { margin: .6rem 0; line-height: 1.55; color: #bdcbe0; }
+#craftDetails dl { margin: 1.3rem 0; }
+#craftDetails dl div { display: flex; justify-content: space-between; padding: .62rem 0; border-bottom: 1px solid #ffffff1f; }
+#craftDetails dt { color: #bdcbe0; }
+#craftDetails dd { margin: 0; font: .94rem var(--font-mono); }
+#craftSource { font-size: .85rem; }
+.craft-actions { margin-top: 1.1rem; justify-content: space-between; }
+.craft-actions button { gap: .4rem; color: #87d1ff; min-height: 2.75rem; }
+.craft-actions .icon { width: 1rem; }
+
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
+@keyframes approach { from { opacity: .25; transform: scale(.84); } }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy { animation: arrive .65s ease-out; }
+  .orbital-image { animation: approach 1.95s cubic-bezier(.14,.7,.22,1); }
+  .mode-panel.active:not(.home-mode) { animation: arrive .24s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.mast summary:focus-visible { outline: 2px solid var(--flight-blue); }
+body:has(dialog[open]) { overflow: hidden; }
+body:has(dialog[open]) .cursor-singularity { display: none; }
+body.cursor-effects-enabled dialog[open] { cursor: auto; }
+body.cursor-effects-enabled dialog[open] button { cursor: pointer; }
+.hero-commands button:disabled, .tools-section button:disabled { cursor: progress; }
+.settings-drawer { color: var(--text); }
+.home-active .settings-drawer h2 { font-family: var(--font-ui); }
+:root[data-theme="light"] body.home-active {
+  --hairline: #bccbdd;
+  background: var(--bg-main);
+  color: var(--text);
+}
+[data-theme="light"] .home-hero { color: #f3f7ff; }
+[data-theme="light"] .snapshot-stat span, [data-theme="light"] .home-active footer { color: #354761; }
+[data-theme="light"] .tools-section .tool-link { color: #fff; }
+[data-theme="light"] .snapshot-stat { --trace: #196abe; }
+[data-theme="light"] .snapshot-stat:nth-child(2) { --trace: #008077; }
+[data-theme="light"] .snapshot-stat:nth-child(3) { --trace: #c53249; }
+[data-theme="light"] .snapshot-stat:last-child { --trace: #aa5801; }
+[data-theme="light"] #allTools, [data-theme="light"] .home-active footer a { color: #1858b3; }
+[data-theme="high-contrast"] body { --hairline: #96a7c4; --space: #000; }
+[data-theme="custom"] body { --flight-blue: var(--accent); --space: var(--bg-main); }
+
+@media (max-width: 1320px) {
+  :root { --shell-width: 90%; }
+  .hero-copy h1 { font-size: 5.25rem; }
+  .hero-lede { font-size: 1.1rem; max-width: 26rem; }
+  .snapshot .snapshot-stat { gap: .45rem .8rem; }
+  .snapshot-stat:not(:first-child) { padding-left: 8%; }
+  .snapshot-stat:not(:last-child) { padding-right: 8%; }
+}
+@media (max-width: 1190px) {
+  .mast-actions time { display: none; }
+  .hero-copy h1 { font-size: 4.75rem; }
+  .hero-commands { gap: .65rem; }
+  .hero-commands button { padding: .78rem 1rem; min-height: 2.9rem; font-size: .92rem; }
+  .snapshot-stat strong { font-size: 1.85rem; }
+  .featured-tools .tool-link { min-height: 9.5rem; font-size: 1.08rem; }
+}
+@media (max-width: 1030px) {
+  .hero-copy h1 { font-size: 4.25rem; }
+  .hero-lede { max-width: 23rem; }
+  .hero-commands button { gap: .5rem; padding: .75rem; font-size: .88rem; }
+  .hero-inner { min-height: 460px; }
+  .mast, #site-nav { gap: 1rem; }
+  .mast-actions { gap: .2rem; }
+  .mast-actions .repo-link { border: 0; padding: .65rem; }
+  .repo-link span, .repo-link .icon:last-child { display: none; }
+  .featured-tools, #moreTools:not([hidden]) { gap: .85rem; }
+  .tools-section .tool-link { padding: 1rem; }
+  .featured-tools .icon:last-child { bottom: 1.1rem; right: 1rem; }
+  .snapshot-stat span { gap: .35rem; }
+  .snapshot .snapshot-stat { font-size: .87rem; gap: .5rem; }
+  .snapshot-stat strong { font-size: 1.62rem; }
+  .spacecraft-tag::before { width: 2rem; }
+  .spacecraft-tag::after { left: calc(-1.7rem - 4px); top: calc(65% + 1.06rem - 4px); }
+}
+@media (max-width: 920px) {
+  #navToggle { display: flex; }
+  .mast { min-height: 4.25rem; }
+  #site-nav {
+    display: none;
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - 4.25rem);
+    overflow-y: auto;
+    background: #08111f;
+    padding: .85rem 5%;
+    border-block: 1px solid var(--hairline);
+    box-shadow: 0 10px 24px #0006;
+  }
+  #site-nav.expanded { display: block; animation: arrive .18s ease-out; }
+  #site-nav a, #site-nav summary, #site-nav details { height: auto; }
+  #site-nav summary { justify-content: space-between; }
+  #site-nav details div { position: static; background: #0d192c; box-shadow: none; min-width: 0; }
+  #site-nav > [aria-current]::after, #site-nav details:has([aria-current]) summary::after { display: none; }
+  .hero-copy h1 { font-size: 3.8rem; }
+  .hero-lede { font-size: 1rem; max-width: 21rem; }
+  .kicker { font-size: .72rem; }
+  .hero-commands { margin: 1.3rem 0 1rem; }
+  .hero-commands button { font-size: .84rem; gap: .4rem; padding: .72rem; }
+  .hero-commands .icon { width: 1rem; }
+  .orbital-image { width: 110%; }
+  .orbital-scene .spacecraft-tag { top: 9%; left: 67%; }
+  .scene-controls { right: 5%; }
+  .snapshot { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.5rem; padding-block: 1.3rem; }
+  .snapshot-stat:nth-child(3) { border-left: 0; padding-left: 0; }
+  .snapshot-stat:nth-child(2) { padding-right: 0; }
+  .snapshot-stat .history-line { width: 80%; }
+  .tools-section { padding-block: 1.75rem; }
+}
+@media (max-width: 780px) {
+  :root { --shell-width: min(90%, 35rem); }
+  .hero-inner { flex-direction: column; }
+  .hero-copy { padding-block: 2.25rem .25rem; text-align: center; width: 100%; }
+  .kicker, .hero-commands, #dataSource { justify-content: center; }
+  .kicker::after { content: ""; width: 2rem; height: 2px; background: currentColor; }
+  .hero-copy h1 { font-size: 4.5rem; margin: .75rem 0 .85rem; }
+  .hero-lede { max-width: 26rem; margin-inline: auto; text-wrap: balance; }
+  .hero-commands { margin-bottom: .65rem; }
+  #dataSource { font-size: .8rem; margin: 0 auto; }
+  .orbital-scene { position: relative; inset: auto; width: 100%; aspect-ratio: 1.32; }
+  .orbital-image { width: 108%; max-width: none; }
+  .scene-controls { right: 0; bottom: 2.5%; }
+  .orbital-scene .spacecraft-tag { top: 8%; left: auto; right: 5%; }
+  .featured-tools, #moreTools:not([hidden]) { grid-template-columns: 1fr; }
+  .featured-tools .tool-link { min-height: 8.8rem; }
+  .tools-heading { margin-bottom: .8rem; }
+  .tools-heading h2 { font-size: 1.4rem; }
+  .snapshot-stat .history-line { width: 100%; max-width: 6rem; }
+  .tools-section .tool-link { padding: 1.2rem; }
+  .featured-tools .icon:last-child { bottom: 1.35rem; right: 1.2rem; }
+}
+@media (max-width: 520px) {
+  .mast { min-height: 3.9rem; gap: .2rem; }
+  .brand { font-size: 1.22rem; gap: .35rem; }
+  .brand img { width: 2.1rem; }
+  .mast-actions { gap: 0; }
+  .hero-copy { padding-top: 1.85rem; }
+  .kicker { font-size: .66rem; gap: .6rem; }
+  .kicker::before, .kicker::after { width: 1.35rem; }
+  .hero-copy h1 { font-size: 3.75rem; }
+  .hero-lede { font-size: .95rem; line-height: 1.52; }
+  .hero-commands { gap: .5rem; }
+  .hero-commands button { font-size: .84rem; padding: .7rem .67rem; min-height: 2.85rem; }
+  .orbital-scene { aspect-ratio: 1.18; }
+  .orbital-scene .spacecraft-tag { top: 3%; font-size: .78rem; gap: 0 .25rem; padding: .36rem .55rem; }
+  .spacecraft-tag small { font-size: .63rem; }
+  .scene-controls button { width: 2.4rem; height: 2.4rem; }
+  .scene-controls { right: 0; bottom: 3%; }
+  .snapshot { row-gap: 1rem; padding-block: 1rem; }
+  .snapshot .snapshot-stat { font-size: .8rem; gap: .35rem .5rem; }
+  .snapshot-stat strong { font-size: 1.45rem; }
+  .snapshot-stat .icon { width: 1.05rem; }
+  .tools-section { padding-block: 1.2rem; }
+}
+@media (max-width: 374px) {
+  .hero-copy h1 { font-size: 3rem; }
+  .hero-commands button { font-size: .78rem; padding-inline: .45rem; }
+  .hero-commands button:first-child .icon { display: none; }
+  .mast-actions .repo-link { display: none; }
+  .snapshot-stat:not(:last-child) { padding-right: 4%; }
+  .snapshot-stat:not(:first-child):not(:nth-child(3)) { padding-left: 5%; }
+  .snapshot .snapshot-stat { font-size: .76rem; }
+}

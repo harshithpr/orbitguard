@@ -24,9 +24,11 @@
     <meta name="twitter:image:alt" content="OrbitGuard social preview with the OrbitGuard logo and orbital risk intelligence platform title">
     <title>OrbitGuard | Orbital Risk Intelligence Platform</title>
     <link rel="canonical" href="https://orbitguard.vercel.app">
-    <link rel="icon" type="image/png" href="public/favicon.png">
+    <link rel="icon" type="image/svg+xml" href="public/logo.svg">
     <link rel="apple-touch-icon" href="public/favicon.png">
+    <link rel="preload" href="public/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="src/home.css">
     <script type="importmap">
       {
         "imports": {
@@ -35,73 +37,8 @@
       }
     </script>
   </head>
-  <body class="home-active intro-active">
-    <div id="intro-screen" aria-label="OrbitGuard intro sequence">
-      <canvas id="intro-canvas" aria-hidden="true"></canvas>
-      <div class="intro-overlay">
-        <div class="intro-lockup">
-          <img src="public/logo.svg" alt="" class="intro-logo-mark">
-          <h1>ORBITGUARD</h1>
-          <p>Orbital Risk Intelligence Platform</p>
-          <strong>Initializing Mission Systems...</strong>
-          <div class="intro-mission-steps" aria-hidden="true">
-            <span>Scanning Paths</span>
-            <span>Mapping Debris</span>
-            <span>Preparing Dashboard</span>
-          </div>
-        </div>
-        <div class="intro-status">
-          <span id="intro-status-text">Initializing Mission Systems...</span>
-          <div class="intro-progress" aria-hidden="true">
-            <div class="intro-progress-fill"></div>
-          </div>
-        </div>
-        <button id="skip-intro" type="button">Skip Intro</button>
-      </div>
-    </div>
-    <script>
-      (() => {
-        const intro = document.getElementById("intro-screen");
-        const skip = document.getElementById("skip-intro");
-        if (!intro) return;
-
-        let fallbackTimer = null;
-        const clearFallback = () => {
-          if (fallbackTimer) {
-            window.clearTimeout(fallbackTimer);
-            fallbackTimer = null;
-          }
-          skip?.removeEventListener("click", closeIntro);
-        };
-
-        const closeIntro = () => {
-          clearFallback();
-          intro.classList.add("intro-hidden");
-          document.body.classList.remove("intro-active");
-          try {
-            sessionStorage.setItem("orbitguard-intro-seen-v2", "true");
-          } catch (error) {
-            // If storage is blocked, still let the page continue.
-          }
-        };
-
-        try {
-          if (sessionStorage.getItem("orbitguard-intro-seen-v2") === "true") {
-            closeIntro();
-          }
-        } catch (error) {
-          document.body.classList.remove("intro-active");
-        }
-
-        skip?.addEventListener("click", closeIntro);
-        window.orbitGuardClearIntroFallback = clearFallback;
-        window.orbitGuardCloseIntro = closeIntro;
-        fallbackTimer = window.setTimeout(() => {
-          if (!intro.classList.contains("intro-hidden")) closeIntro();
-        }, 6000);
-      })();
-    </script>
-    <noscript><style>#intro-screen{display:none!important}body{opacity:1!important}</style></noscript>
+  <body class="home-active">
+    <noscript>Enable JavaScript to explore the orbital catalog and run simulations.</noscript>
 
     <div class="space-backdrop" aria-hidden="true">
       <canvas id="spaceBackdropCanvas"></canvas>
@@ -109,95 +46,142 @@
     <div class="cursor-singularity" id="cursorSingularity" aria-hidden="true"></div>
 
     <header class="topbar">
-      <div class="brand">
-        <img src="public/logo.svg" alt="OrbitGuard logo" class="logo">
-        <div>
-          <p class="eyebrow">Orbital Risk Intelligence Platform</p>
-          <h1>OrbitGuard</h1>
+      <div class="mast">
+        <a href="#home" class="brand" aria-label="OrbitGuard home"><img src="public/logo.svg" alt="" width="40" height="40">OrbitGuard</a>
+        <nav id="site-nav" aria-label="Main navigation">
+          <a href="#home" aria-current="page">Home</a>
+          <a href="#dashboard">Dashboard</a>
+          <details>
+            <summary>Missions <svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChevronDown"/></svg></summary>
+            <div>
+              <a href="#studio"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Satellite"/></svg>Mission Design Studio</a>
+              <a href="#simulator"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Rocket"/></svg>Launch Simulator</a>
+              <a href="#replay"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#CirclePlay"/></svg>Mission Replay</a>
+              <a href="#traffic"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Radar"/></svg>Traffic Control</a>
+            </div>
+          </details>
+          <details>
+            <summary>Explore <svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChevronDown"/></svg></summary>
+            <div>
+              <a href="#time"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#History"/></svg>Time Machine</a>
+              <a href="#weather"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#CloudSun"/></svg>Weather Ops</a>
+              <a href="#encyclopedia"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#BookOpen"/></svg>Space Encyclopedia</a>
+            </div>
+          </details>
+          <a href="#report">Reports</a>
+          <a href="#about">About</a>
+        </nav>
+        <div class="mast-actions">
+          <time id="utcClock" aria-label="Current UTC time"></time>
+          <button type="button" id="settingsToggle" aria-label="Display settings" title="Display settings" aria-controls="settingsDrawer"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#SlidersHorizontal"/></svg></button>
+          <a class="repo-link" href="https://github.com/harshithpr/orbitguard" target="_blank" rel="noreferrer" aria-label="OrbitGuard on GitHub"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Github"/></svg><span>GitHub</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg></a>
+          <button id="navToggle" aria-label="Navigation menu" aria-expanded="false" aria-controls="site-nav" type="button"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Menu"/></svg><svg aria-hidden="true" class="icon"><use href="public/icons.svg#X"/></svg></button>
         </div>
-      </div>
-      <div class="topbar-actions">
-        <button class="top-link mode-jump" type="button" data-mode="home">Home</button>
-        <button class="top-link settings-toggle" id="settingsToggle" type="button">Display</button>
-        <a class="top-link" href="https://github.com/harshithpr/orbitguard" target="_blank" rel="noreferrer">GitHub</a>
-        <button
-          class="source-pill"
-          id="dataSource"
-          type="button"
-          title="Check CelesTrak for the latest public SATCAT records"
-        >
-          Loading catalog...
-        </button>
       </div>
     </header>
 
     <main>
-      <section class="mode-panel active home-mode" id="homeMode" aria-label="OrbitGuard intro page">
+      <section class="mode-panel active home-mode" id="homeMode" aria-label="OrbitGuard home">
         <section class="home-hero">
-          <div class="home-hero-copy">
-            <img src="public/logo.svg" alt="OrbitGuard logo" class="home-brand-mark">
-            <p class="eyebrow">Orbital Risk Intelligence Platform</p>
-            <h2>OrbitGuard</h2>
-            <p>Design safer satellite missions, simulate launch impact, monitor orbital traffic, replay debris events, and understand how space sustainability affects the future of Earth orbit.</p>
-            <div class="hero-actions">
-              <button class="mode-jump primary-home-action" type="button" data-mode="studio">Open Mission Design Studio</button>
-              <button class="mode-jump" type="button" data-mode="dashboard">Explore Live Dashboard</button>
-              <button class="mode-jump" type="button" data-mode="simulator">Run Launch Simulator</button>
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <p class="kicker">Orbital Risk Intelligence Platform</p>
+              <h1>Orbit<span>Guard</span></h1>
+              <p class="hero-lede">Explore Earth's orbital traffic, simulate satellite launches, and measure their impact on space sustainability.</p>
+              <div class="hero-commands">
+                <button class="mode-jump" type="button" data-mode="dashboard">Open Dashboard <svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowRight"/></svg></button>
+                <button class="mode-jump" type="button" data-mode="simulator"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Rocket"/></svg>Launch Simulator</button>
+              </div>
+              <button id="dataSource" type="button" disabled title="Check the CelesTrak catalog">Loading CelesTrak catalog...</button>
+            </div>
+            <div class="orbital-scene" role="group" aria-label="Spacecraft spotlight. Simulated paths with CelesTrak catalog data.">
+              <div class="orbital-image">
+                <img id="homeEarth" src="public/earth.webp" alt="Illustration of Earth at twilight above Europe and North Africa" width="1536" height="1024" fetchpriority="high">
+                <canvas id="orbitalPaths" aria-hidden="true"></canvas>
+                <button class="spacecraft-tag" id="spacecraftTag" type="button" aria-haspopup="dialog" aria-live="polite" disabled>
+                  <span id="spacecraftName">Spacecraft</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChevronRight"/></svg>
+                  <small id="spacecraftAltitude">Loading...</small>
+                </button>
+              </div>
+              <div class="scene-controls">
+                <button type="button" id="prevCraft" title="Previous spacecraft" aria-label="Previous spacecraft" disabled><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChevronLeft"/></svg></button>
+                <button type="button" id="motionToggle" title="Pause orbits" aria-label="Pause orbits"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Pause"/></svg><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Play"/></svg></button>
+                <button type="button" id="nextCraft" title="Next spacecraft" aria-label="Next spacecraft" disabled><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChevronRight"/></svg></button>
+              </div>
             </div>
           </div>
-          <div class="home-orbit-card" aria-label="OrbitGuard mission preview">
-            <div class="home-orbit-visual">
-              <span class="home-earth"></span>
-              <span class="home-orbit orbit-a"></span>
-              <span class="home-orbit orbit-b"></span>
-              <span class="home-sat sat-a"></span>
-              <span class="home-sat sat-b"></span>
-              <span class="home-sat sat-c"></span>
-            </div>
-            <div class="home-preview-metrics">
-              <article><span>Catalog</span><strong>33k+</strong></article>
-              <article><span>Mission score</span><strong>Live</strong></article>
-              <article><span>Reports</span><strong>Exportable</strong></article>
-            </div>
+        </section>
+        <section class="snapshot" aria-label="CelesTrak catalog totals. Charts show currently cataloged objects by launch year.">
+          <button class="snapshot-stat" type="button" data-view="all" disabled>
+            <span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Orbit"/></svg>Tracked objects</span>
+            <strong>...</strong>
+            <svg viewBox="0 0 108 40" class="history-line" aria-hidden="true"></svg>
+          </button>
+          <button class="snapshot-stat" type="button" data-view="active" disabled>
+            <span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Satellite"/></svg>Active satellites</span>
+            <strong>...</strong>
+            <svg viewBox="0 0 108 40" class="history-line" aria-hidden="true"></svg>
+          </button>
+          <button class="snapshot-stat" type="button" data-view="DEB" disabled>
+            <span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChartScatter"/></svg>Debris objects</span>
+            <strong>...</strong>
+            <svg viewBox="0 0 108 40" class="history-line" aria-hidden="true"></svg>
+          </button>
+          <button class="snapshot-stat" type="button" data-view="R/B" disabled>
+            <span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#Rocket"/></svg>Rocket bodies</span>
+            <strong>...</strong>
+            <svg viewBox="0 0 108 40" class="history-line" aria-hidden="true"></svg>
+          </button>
+        </section>
+        <section class="tools-section" aria-labelledby="tools-heading">
+          <div class="tools-heading">
+            <h2 id="tools-heading">Mission tools</h2>
+            <button type="button" id="allTools" aria-expanded="false" aria-controls="moreTools">All tools <svg aria-hidden="true" class="icon"><use href="public/icons.svg#Grid2x2"/></svg></button>
+          </div>
+          <div class="featured-tools">
+            <button class="mode-jump tool-link" type="button" data-mode="studio">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#Satellite"/></svg><span>Mission Design Studio</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+            <button class="mode-jump tool-link" type="button" data-mode="simulator">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#Rocket"/></svg><span>Launch Simulator</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+            <button class="mode-jump tool-link" type="button" data-mode="traffic">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#Radar"/></svg><span>Traffic Control</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+          </div>
+          <div id="moreTools" hidden>
+            <button class="mode-jump tool-link" type="button" data-mode="dashboard">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#LayoutDashboard"/></svg><span>Orbit Dashboard</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+            <button class="mode-jump tool-link" type="button" data-mode="replay">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#CirclePlay"/></svg><span>Mission Replay</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+            <button class="mode-jump tool-link" type="button" data-mode="time">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#History"/></svg><span>Time Machine</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+            <button class="mode-jump tool-link" type="button" data-mode="weather">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#CloudSun"/></svg><span>Weather Ops</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+            <button class="mode-jump tool-link" type="button" data-mode="encyclopedia">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#BookOpen"/></svg><span>Space Encyclopedia</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
+            <button class="mode-jump tool-link" type="button" data-mode="report">
+              <svg aria-hidden="true" class="icon"><use href="public/icons.svg#FileText"/></svg><span>Sustainability Report</span><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ArrowUpRight"/></svg>
+            </button>
           </div>
         </section>
-
-        <section class="home-feature-grid" aria-label="What OrbitGuard does">
-          <article class="home-feature-card">
-            <span>01</span>
-            <h3>Design missions</h3>
-            <p>Generate satellite architectures, compare tradeoffs, preview orbit shells, and export mission design reports.</p>
-          </article>
-          <article class="home-feature-card">
-            <span>02</span>
-            <h3>Analyze orbital risk</h3>
-            <p>Use CelesTrak catalog data to inspect crowded altitude bands, debris-heavy shells, and long-term sustainability pressure.</p>
-          </article>
-          <article class="home-feature-card">
-            <span>03</span>
-            <h3>Operate like mission control</h3>
-            <p>Replay launches, review conjunction alerts, test avoidance maneuvers, and monitor space weather effects.</p>
-          </article>
-        </section>
-
-        <section class="home-workspace-section">
-          <article class="panel home-tool-launcher">
-            <p class="eyebrow">Use OrbitGuard</p>
-            <h2>Choose a workspace</h2>
-            <div class="home-tool-list">
-              <button class="mode-jump" type="button" data-mode="studio">Autonomous Mission Design Studio</button>
-              <button class="mode-jump" type="button" data-mode="dashboard">Current Orbit Dashboard</button>
-              <button class="mode-jump" type="button" data-mode="simulator">Launch Impact Simulator</button>
-              <button class="mode-jump" type="button" data-mode="replay">Mission Replay Mode</button>
-              <button class="mode-jump" type="button" data-mode="traffic">Space Traffic Control Center</button>
-              <button class="mode-jump" type="button" data-mode="time">Time Machine</button>
-              <button class="mode-jump" type="button" data-mode="weather">Weather Ops</button>
-              <button class="mode-jump" type="button" data-mode="encyclopedia">Space Encyclopedia</button>
-              <button class="mode-jump" type="button" data-mode="report">Sustainability Report</button>
-              <button class="mode-jump" type="button" data-mode="about">About the Creator</button>
-            </div>
-          </article>
-        </section>
+        <dialog id="craftDetails" aria-labelledby="craftHeading">
+          <form method="dialog"><button aria-label="Close spacecraft details"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#X"/></svg></button></form>
+          <p class="eyebrow">Spacecraft spotlight</p>
+          <h2 id="craftHeading"></h2>
+          <p id="craftSummary"></p>
+          <dl id="craftFacts"></dl>
+          <p id="craftSource"></p>
+          <div class="craft-actions">
+            <button id="dialogPrev" type="button"><svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChevronLeft"/></svg>Previous</button>
+            <button id="dialogNext" type="button">Next<svg aria-hidden="true" class="icon"><use href="public/icons.svg#ChevronRight"/></svg></button>
+          </div>
+        </dialog>
       </section>
 
       <aside class="settings-drawer" id="settingsDrawer" aria-hidden="true" aria-label="Display customization drawer">
@@ -275,15 +259,6 @@
       </section>
       </aside>
       <button class="settings-backdrop" id="settingsBackdrop" type="button" hidden aria-label="Close display settings"></button>
-
-      <nav class="mode-tabs app-mode-nav" aria-label="OrbitGuard workspace navigation">
-        <button class="mode-tab" type="button" data-mode="home">Home</button>
-        <button class="mode-tab" type="button" data-mode="dashboard">Dashboard</button>
-        <button class="mode-tab" type="button" data-mode="studio">Mission Design Studio</button>
-        <button class="mode-tab" type="button" data-mode="simulator">Simulator</button>
-        <button class="mode-tab" type="button" data-mode="report">Reports</button>
-        <button class="mode-tab" type="button" data-mode="about">About</button>
-      </nav>
 
       <section class="mode-panel" id="studioMode">
         <section class="panel command-hero studio-command-hero">
@@ -1374,8 +1349,6 @@
                 <option value="risk-heatmap">Risk Heatmap View</option>
               </select>
             </label>
-            <button id="missionReplayPlayPause" type="button">Pause</button>
-            <button id="missionReplayRestart" type="button">Restart</button>
             <button id="downloadMissionAutopsy" type="button">Download Mission Autopsy</button>
           </div>
         </section>
@@ -1418,16 +1391,22 @@
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Orbital Digital Twin</p>
-                <h2>Mission Replay Canvas</h2>
+                <h2>Mission Replay</h2>
               </div>
               <span class="panel-stat" id="replayClock">T+00:00</span>
             </div>
             <div class="digital-twin-viewport replay-viewport">
               <canvas id="missionReplayCanvas" aria-label="Mission replay orbital digital twin"></canvas>
-              <div class="replay-hud">
-                <span id="replayHudPhase">Countdown</span>
-                <strong id="replayHudCallout">Preparing mission timeline</strong>
-              </div>
+            </div>
+            <div class="replay-controls">
+              <button id="missionReplayPlayPause" type="button">Pause</button>
+              <input id="missionReplayScrubber" aria-label="Mission timeline" type="range" min="0" max="1000" value="0">
+              <span id="missionReplayScrubberLabel">T+00:00</span>
+              <button id="missionReplayRestart" type="button">Restart</button>
+            </div>
+            <div class="replay-hud">
+              <span id="replayHudPhase">Countdown</span>
+              <strong id="replayHudCallout">Preparing mission timeline</strong>
             </div>
           </article>
 
@@ -1456,11 +1435,6 @@
                 <strong id="replayPayloads">0 / 0</strong>
               </article>
             </div>
-            <label class="scenario-control replay-scrubber">
-              Mission timeline
-              <input id="missionReplayScrubber" type="range" min="0" max="1000" value="0">
-              <span id="missionReplayScrubberLabel">T+00:00</span>
-            </label>
             <div class="launch-phase-list mission-replay-timeline" id="missionReplayTimeline"></div>
             <div class="mission-autopsy" id="missionAutopsy"></div>
           </aside>
@@ -1744,7 +1718,7 @@
               <h2>Project links</h2>
               <p>OrbitGuard is built as a serious aerospace portfolio project: public code, live demo, documentation, and a roadmap for future space-weather and SGP4 upgrades.</p>
               <div class="project-stat-bubbles">
-                <span><strong>33k+</strong> catalog records</span>
+                <span><strong id="aboutCatalogCount">...</strong> catalog records</span>
                 <span><strong>3D</strong> orbit preview</span>
                 <span><strong>TXT/JSON</strong> reports</span>
               </div>
@@ -1777,6 +1751,12 @@
         (window.vaq = window.vaq || []).push(arguments);
       };
     </script>
-    <script defer src="/_vercel/insights/script.js"></script>
+    <script>
+      if (location.hostname.endsWith(".vercel.app")) {
+        const analytics = document.createElement("script");
+        analytics.src = "/_vercel/insights/script.js";
+        document.head.append(analytics);
+      }
+    </script>
   </body>
 </html>

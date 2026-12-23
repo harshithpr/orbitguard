@@ -1,3 +1,5 @@
+import { setupHome } from "./home.js";
+
 const DATA_URL = "data/orbitguard-data.json";
 const CATALOG_LIVE_STATUS_URL = "api/v1/catalog/live-status";
 const ENCYCLOPEDIA_TOPICS_URL = "data/encyclopedia-topics.json";
@@ -319,7 +321,9 @@ const state = {
     },
     selectedId: "internet-low-risk",
     savedScenarios: [],
-    previewFrame: 0
+    previewDesign: null,
+    previewAltitude: null,
+    previewTime: 0
   },
   launch: {
     name: "Example rideshare mission",
@@ -357,11 +361,6 @@ const state = {
     frameCache: null
   },
   display: { ...DEFAULT_DISPLAY_SETTINGS },
-  intro: {
-    animationId: null,
-    timers: [],
-    closing: false
-  },
   spaceEffects: {
     animationId: null
   },
@@ -455,12 +454,8 @@ const state = {
 };
 
 const elements = {
-  introScreen: document.querySelector("#intro-screen"),
-  introCanvas: document.querySelector("#intro-canvas"),
-  introStatusText: document.querySelector("#intro-status-text"),
-  skipIntro: document.querySelector("#skip-intro"),
   dataSource: document.querySelector("#dataSource"),
-  modeTabs: document.querySelectorAll(".mode-tab"),
+  modeTabs: document.querySelectorAll("#site-nav a"),
   modeJumps: document.querySelectorAll(".mode-jump"),
   modePanels: document.querySelectorAll(".mode-panel"),
   settingsToggle: document.querySelector("#settingsToggle"),
@@ -1110,8 +1105,7 @@ function renderDataSourceStatus(status = state.catalog.refreshStatus) {
 
   state.catalog.refreshStatus = status;
   const generatedDate = catalogGeneratedDate();
-  const dateLabel = catalogDateLabel(generatedDate);
-  const liveDate = state.catalog.liveStatus?.checkedAt ? new Date(state.catalog.liveStatus.checkedAt) : null;
+  const dateLabel = generatedDate?.toLocaleDateString("en-US", { dateStyle: "medium" }) || "Date unavailable";
   const liveCount = state.catalog.liveStatus?.earthOrbitingObjects;
   const countLabel = Number.isFinite(liveCount) && status === "live"
     ? numberFormat(liveCount)
@@ -1129,27 +1123,27 @@ function renderDataSourceStatus(status = state.catalog.refreshStatus) {
 
   if (status === "live" && state.catalog.liveStatus) {
     button.classList.add("is-fresh");
-    button.textContent = `${countLabel} live records | checked ${catalogDateLabel(liveDate)}`;
+    button.textContent = `CelesTrak · ${countLabel} live · Snapshot ${dateLabel}`;
     button.title = `Live CelesTrak SATCAT check completed. Bundled OrbitGuard data was generated ${dateLabel}.`;
     return;
   }
 
   if (status === "error") {
     button.classList.add("is-error");
-    button.textContent = `${countLabel} records | live check failed`;
+    button.textContent = `CelesTrak · Snapshot ${dateLabel} · Retry check`;
     button.title = state.catalog.lastError || "Live CelesTrak refresh failed. The daily GitHub update still keeps the deployed dataset current.";
     return;
   }
 
   if (catalogIsStale()) {
     button.classList.add("is-stale");
-    button.textContent = `${countLabel} records | CelesTrak ${dateLabel}`;
+    button.textContent = `CelesTrak · Snapshot ${dateLabel}`;
     button.title = "This bundled catalog is over 24 hours old. Click to check CelesTrak live SATCAT data.";
     return;
   }
 
   button.classList.add("is-fresh");
-  button.textContent = `${countLabel} records | CelesTrak ${dateLabel}`;
+  button.textContent = `CelesTrak · Updated ${dateLabel}`;
   button.title = "Catalog is fresh. Click to check CelesTrak live SATCAT data again.";
 }
 
@@ -1339,6 +1333,14 @@ function applyDisplaySettings({ persist = true, rerender = true } = {}) {
   }
 
   if (rerender && state.objects.length) {
+    if (state.display.reduceMotion) {
+      state.missionReplay.playing = false;
+      stopMissionReplayLoop();
+      stopTrafficAnimationLoop();
+    } else {
+      startTrafficAnimationLoop();
+    }
+    scheduleWorkspaceResizeRender();
     renderCharts();
     renderTables();
     renderLaunchImpact();
@@ -3019,7 +3021,12 @@ function drawStudioPreview(design, now = performance.now()) {
   const cx = width * 0.5;
   const cy = height * 0.52;
   const earthRadius = Math.min(width, height) * 0.16;
-  const orbitRadius = fallbackScaleAltitude(design.altitude, earthRadius, Math.min(width, height) * 0.44);
+  const studio = state.studio;
+  const dt = Math.max(0, now - studio.previewTime);
+  studio.previewTime = now;
+  const blend = state.display.reduceMotion || dt > 500 ? 1 : 1 - Math.exp(-dt / 150);
+  studio.previewAltitude = lerp(studio.previewAltitude ?? design.altitude, design.altitude, blend);
+  const orbitRadius = fallbackScaleAltitude(studio.previewAltitude, earthRadius, Math.min(width, height) * 0.44);
   const scoreColor = studioScoreColor(design.finalScore);
 
   context.save();
@@ -3039,24 +3046,27 @@ function drawStudioPreview(design, now = performance.now()) {
   context.ellipse(cx, cy, orbitRadius, orbitRadius * 0.36, -0.28, 0, Math.PI * 2);
   context.stroke();
 
+  context.save();
+  context.translate(cx, cy);
+  context.rotate(-0.28);
   const dots = Math.min(design.satellites, 54);
+  context.fillStyle = readCssVar("--payload-color", "#93c5fd");
+  context.shadowColor = context.fillStyle;
+  context.shadowBlur = 8;
   for (let index = 0; index < dots; index += 1) {
     const angle = (index / dots) * Math.PI * 2 + now * 0.00018;
-    const x = cx + Math.cos(angle) * orbitRadius;
-    const y = cy + Math.sin(angle) * orbitRadius * 0.36;
-    context.fillStyle = readCssVar("--payload-color", "#93c5fd");
-    context.shadowColor = context.fillStyle;
-    context.shadowBlur = 8;
+    const x = Math.cos(angle) * orbitRadius;
+    const y = Math.sin(angle) * orbitRadius * 0.36;
     context.beginPath();
     context.arc(x, y, 2.4, 0, Math.PI * 2);
     context.fill();
-    context.shadowBlur = 0;
   }
+  context.restore();
 
+  context.fillStyle = hexToRgba(readCssVar("--debris-color", "#f87171"), 0.62);
   for (let index = 0; index < 40; index += 1) {
     const angle = seededUnit(index + 621) * Math.PI * 2 + now * 0.00004;
     const radius = earthRadius + seededUnit(index + 631) * (Math.min(width, height) * 0.32);
-    context.fillStyle = hexToRgba(readCssVar("--debris-color", "#f87171"), 0.62);
     context.beginPath();
     context.arc(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius * 0.36, 1.2, 0, Math.PI * 2);
     context.fill();
@@ -3164,6 +3174,7 @@ function renderMissionStudio() {
 
   const designs = studioDesigns();
   const selected = selectedStudioDesign(designs);
+  state.studio.previewDesign = selected;
   const warnings = studioWarnings(designs);
   elements.studioWarnings.innerHTML = warnings.map((warning) => `<div class="constraint-warning">${escapeHTML(warning)}</div>`).join("");
 
@@ -3784,7 +3795,7 @@ function missionReplayProgress(scenario = currentReplayScenario()) {
   const phases = missionReplayPhases(scenario);
   const phase = phaseAtTime(phases, time);
   const missionProgress = time / MISSION_REPLAY_DURATION;
-  const insertionProgress = easeInOut(clamp((time - 31) / 12, 0, 1));
+  const insertionProgress = easeInOut(clamp((time - 8) / 35, 0, 1));
   const deployProgress = scenario.phaseType === "event"
     ? easeInOut(clamp((time - 24) / 30, 0, 1))
     : easeInOut(clamp((time - 43) / 15, 0, 1));
@@ -3867,11 +3878,9 @@ function renderMissionAutopsy(scenario = currentReplayScenario(), progress = mis
 function setCanvasSize(canvas) {
   const parent = canvas.parentElement;
   const useParentRect = parent?.classList.contains("digital-twin-viewport") || parent?.classList.contains("studio-preview-viewport");
-  const canvasRect = canvas.getBoundingClientRect();
-  const widthSource = useParentRect ? parent?.clientWidth : canvas.clientWidth || canvasRect.width;
-  const heightSource = useParentRect ? parent?.clientHeight : canvas.clientHeight || canvasRect.height;
-  const width = Math.max(320, Math.floor(widthSource || 640));
-  const height = Math.max(260, Math.floor(heightSource || 420));
+  const box = useParentRect ? parent : canvas;
+  const width = box.clientWidth || 640;
+  const height = box.clientHeight || 420;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   if (canvas.width !== Math.floor(width * dpr) || canvas.height !== Math.floor(height * dpr)) {
@@ -3892,6 +3901,16 @@ function setCanvasSize(canvas) {
 }
 
 function drawDigitalTwinEarth(context, centerX, centerY, radius, time = 0) {
+  const globe = document.getElementById("homeEarth");
+  if (globe.naturalWidth && globe.complete) {
+    context.save();
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
+    context.clip();
+    context.drawImage(globe, 276, 30, 960, 960, centerX - radius, centerY - radius, radius * 2, radius * 2);
+    context.restore();
+    return;
+  }
   const ocean = context.createRadialGradient(centerX - radius * 0.28, centerY - radius * 0.32, radius * 0.1, centerX, centerY, radius);
   ocean.addColorStop(0, "#60a5fa");
   ocean.addColorStop(0.45, "#2563eb");
@@ -3930,8 +3949,9 @@ function drawDigitalTwinEarth(context, centerX, centerY, radius, time = 0) {
   context.stroke();
 }
 
-function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = missionReplayProgress(scenario), now = performance.now()) {
+function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = missionReplayProgress(scenario)) {
   const canvas = elements.missionReplayCanvas;
+  const now = progress.time * 1000;
 
   if (!canvas) {
     return;
@@ -3982,20 +4002,33 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
     const startX = centerX - earthRadius * 0.52;
     const startY = centerY + earthRadius * 0.9;
     const endX = centerX + Math.cos(-0.32) * targetRadius;
-    const endY = centerY + Math.sin(-0.32) * targetRadius * 0.36;
-    const rocketX = lerp(startX, endX, ascent);
-    const rocketY = lerp(startY, endY, ascent) - Math.sin(ascent * Math.PI) * earthRadius * 1.1;
+    const endY = centerY + Math.sin(-0.32) * targetRadius;
+    const controlX = centerX - earthRadius * 1.45;
+    const controlY = centerY - earthRadius * 1.2;
+    // Two linear interpolations give the tangent of the quadratic flight path.
+    const ax = lerp(startX, controlX, ascent);
+    const ay = lerp(startY, controlY, ascent);
+    const bx = lerp(controlX, endX, ascent);
+    const by = lerp(controlY, endY, ascent);
+    const rocketX = lerp(ax, bx, ascent);
+    const rocketY = lerp(ay, by, ascent);
 
-    context.strokeStyle = hexToRgba(readCssVar("--simulated-color", "#a78bfa"), 0.68);
+    const pathColor = readCssVar("--simulated-color", "#a78bfa");
+    context.strokeStyle = hexToRgba(pathColor, 0.35);
     context.lineWidth = 2.4;
     context.beginPath();
     context.moveTo(startX, startY);
-    context.quadraticCurveTo(centerX - earthRadius * 1.45, centerY - earthRadius * 1.2, endX, endY);
+    context.quadraticCurveTo(controlX, controlY, endX, endY);
+    context.stroke();
+    context.strokeStyle = pathColor;
+    context.beginPath();
+    context.moveTo(startX, startY);
+    context.quadraticCurveTo(ax, ay, rocketX, rocketY);
     context.stroke();
 
     context.save();
     context.translate(rocketX, rocketY);
-    context.rotate(-0.48);
+    context.rotate(Math.atan2(by - ay, bx - ax) + Math.PI / 2);
     context.fillStyle = "#f8fafc";
     context.fillRect(-3, -18, 6, 28);
     context.fillStyle = readCssVar("--simulated-color", "#a78bfa");
@@ -4005,13 +4038,15 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
     context.lineTo(-7, -16);
     context.closePath();
     context.fill();
-    context.fillStyle = "rgb(251 191 36 / 0.72)";
-    context.beginPath();
-    context.moveTo(-5, 10);
-    context.lineTo(0, 27 + Math.sin(now * 0.02) * 5);
-    context.lineTo(5, 10);
-    context.closePath();
-    context.fill();
+    if (ascent > 0 && ascent < 1) {
+      context.fillStyle = "rgb(251 191 36 / 0.72)";
+      context.beginPath();
+      context.moveTo(-5, 10);
+      context.lineTo(0, 27 + Math.sin(now * 0.02) * 5);
+      context.lineTo(5, 10);
+      context.closePath();
+      context.fill();
+    }
     context.restore();
   }
 
@@ -4019,13 +4054,20 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
   const visibleDebris = Math.min(70, Math.floor(progress.debrisReleased / Math.max(1, Math.ceil(scenario.debris / 70))));
   const totalDots = visiblePayloads + visibleDebris + progress.rocketBodyReleased;
 
+  context.save();
+  context.translate(centerX, centerY);
+  context.rotate(-0.32);
+  const payloadColor = readCssVar("--payload-color", "#93c5fd");
+  const debrisColor = readCssVar("--debris-color", "#f87171");
+  const rocketColor = readCssVar("--rocket-color", "#fbbf24");
+  const elapsed = Math.max(0, progress.time - (scenario.phaseType === "event" ? 24 : 43));
   for (let index = 0; index < totalDots; index += 1) {
-    const isDebris = index >= visiblePayloads;
-    const angle = now * 0.00016 + index * 0.42 + progress.deployProgress * Math.PI * 1.2;
+    const isDebris = index >= visiblePayloads && index < visiblePayloads + visibleDebris;
+    const angle = elapsed * 0.16 + index * 0.42 * progress.deployProgress;
     const radius = targetRadius + (seededUnit(index + 1301) - 0.5) * 26;
-    const x = centerX + Math.cos(angle) * radius;
-    const y = centerY + Math.sin(angle) * radius * 0.36;
-    context.fillStyle = isDebris ? readCssVar("--debris-color", "#f87171") : readCssVar("--payload-color", "#93c5fd");
+    const x = Math.cos(angle) * radius;
+    const y = Math.sin(angle) * radius * 0.36;
+    context.fillStyle = isDebris ? debrisColor : index < visiblePayloads ? payloadColor : rocketColor;
     context.shadowColor = context.fillStyle;
     context.shadowBlur = isDebris ? 10 : 8;
     context.beginPath();
@@ -4034,6 +4076,7 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
     context.shadowBlur = 0;
   }
 
+  context.restore();
   context.fillStyle = "rgb(203 213 225 / 0.82)";
   context.font = "600 12px Space Grotesk, sans-serif";
   context.fillText(`${scenario.band} km risk shell`, centerX - targetRadius * 0.72, centerY - targetRadius * 0.42 - 10);
@@ -4074,6 +4117,7 @@ function renderMissionReplay({ drawCanvas = true } = {}) {
   elements.replayPayloads.textContent = `${numberFormat(progress.deployed)} / ${numberFormat(scenario.payloads)}`;
   elements.missionReplayScrubber.value = Math.round((progress.time / MISSION_REPLAY_DURATION) * 1000);
   elements.missionReplayScrubberLabel.textContent = formatMissionClock(progress.time);
+  elements.missionReplayScrubber.setAttribute("aria-valuetext", formatMissionClock(progress.time));
 
   renderMissionReplayTimeline(phases, phase);
   renderMissionAutopsy(scenario, progress);
@@ -4410,6 +4454,10 @@ function drawTrafficMap(alerts = buildTrafficAlerts(), shells = buildTrafficHeal
     context.stroke();
   });
 
+  context.save();
+  context.translate(centerX, centerY);
+  context.rotate(-0.24);
+  context.translate(-centerX, -centerY);
   const trafficSample = sample || representativeObjects(state.objects, [], 120);
   for (let index = 0; index < trafficSample.length; index += 1) {
     const object = trafficSample[index];
@@ -4447,9 +4495,10 @@ function drawTrafficMap(alerts = buildTrafficAlerts(), shells = buildTrafficHeal
     context.fill();
   }
 
+  context.restore();
   context.fillStyle = "rgb(203 213 225 / 0.82)";
   context.font = "700 12px Space Grotesk, sans-serif";
-  context.fillText("Risk heat shells: blue stable, amber caution, red high risk", 18, 28);
+  context.fillText(width < 370 ? "Risk shells: stable / caution / high" : "Risk heat shells: blue stable, amber caution, red high risk", 14, 28, width - 28);
 }
 
 function drawTrafficRadar(alerts = buildTrafficAlerts(), now = performance.now()) {
@@ -5523,13 +5572,15 @@ function createCloudTexture(THREE) {
 }
 
 async function initOrbitScene() {
-  if (state.three.ready || state.three.fallback) {
+  if (state.three.ready || state.three.initializing || state.three.fallback) {
     return;
   }
 
+  state.three.initializing = true;
   try {
     const THREE = await import(THREE_URL);
     const { OrbitControls } = await import(ORBIT_CONTROLS_URL);
+    if (!["dashboard", "time"].includes(state.mode)) return;
     const scene = new THREE.Scene();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
@@ -5644,6 +5695,8 @@ async function initOrbitScene() {
     console.warn("OrbitGuard 3D renderer unavailable; using canvas fallback.", error);
     state.three.fallback = true;
     renderFallbackOrbitCanvas();
+  } finally {
+    state.three.initializing = false;
   }
 }
 
@@ -5721,6 +5774,7 @@ function stopOrbitSceneAnimation() {
 }
 
 function resizeOrbitScene() {
+  if (!["dashboard", "time"].includes(state.mode)) return;
   const container = activeOrbitContainer();
   const rect = container.getBoundingClientRect();
 
@@ -8368,9 +8422,12 @@ function populateOwners() {
   }
 }
 
-function setActiveMode(mode) {
+function setActiveMode(mode, navigate = true) {
+  if (navigate && location.hash !== "#" + mode) history.pushState(null, "", "#" + mode);
+  window.scrollTo({ top: 0, behavior: "instant" });
   state.mode = mode;
   document.body.classList.toggle("home-active", mode === "home");
+  document.dispatchEvent(new Event("orbitguard:mode"));
 
   if (!["dashboard", "time"].includes(mode)) {
     stopOrbitSceneAnimation();
@@ -8389,20 +8446,15 @@ function setActiveMode(mode) {
   }
 
   for (const item of elements.modeTabs) {
-    item.classList.toggle("active", item.dataset.mode === mode);
-  }
-
-  for (const item of elements.modeJumps) {
-    item.classList.toggle("active", item.dataset.mode === mode);
+    if (item.hash === "#" + mode) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
   }
 
   for (const panel of elements.modePanels) {
     panel.classList.toggle("active", panel.id === `${mode}Mode`);
   }
 
-  if (mode === "home") {
-    window.scrollTo({ top: 0, behavior: state.display.reduceMotion ? "auto" : "smooth" });
-  } else if (mode === "studio") {
+  if (mode === "studio") {
     renderMissionStudio();
     startTrafficAnimationLoop();
   } else if (mode === "time") {
@@ -8413,6 +8465,7 @@ function setActiveMode(mode) {
     });
   } else if (mode === "dashboard") {
     initOrbitScene().then(() => {
+      if (state.mode !== "dashboard") return;
       renderOrbitScene();
       resizeOrbitScene();
       startOrbitSceneAnimation();
@@ -8433,28 +8486,73 @@ function setActiveMode(mode) {
   } else if (mode === "traffic") {
     renderTrafficControl();
     startTrafficAnimationLoop();
-  } else if (mode === "about") {
-    window.scrollTo({ top: 0, behavior: state.display.reduceMotion ? "auto" : "smooth" });
-  } else {
-    initOrbitScene().then(() => {
-      renderOrbitScene();
-      startOrbitSceneAnimation();
-    });
   }
 }
 
-function wireModeTabs() {
-  for (const tab of elements.modeTabs) {
-    tab.addEventListener("click", () => {
-      setActiveMode(tab.dataset.mode);
+function wireNavigationMenu() {
+  const menu = document.getElementById("site-nav");
+  const toggle = document.getElementById("navToggle");
+  const dropdowns = menu.querySelectorAll("details");
+  const closeMenu = () => {
+    for (const dropdown of dropdowns) dropdown.open = false;
+    toggle.setAttribute("aria-expanded", "false");
+    menu.classList.remove("expanded");
+  };
+  toggle.addEventListener("click", () => {
+    if (menu.classList.contains("expanded")) closeMenu();
+    else {
+      toggle.setAttribute("aria-expanded", "true");
+      menu.classList.add("expanded");
+    }
+  });
+  for (const dropdown of dropdowns) {
+    dropdown.addEventListener("toggle", () => {
+      if (dropdown.open) {
+        for (const other of dropdowns) if (other !== dropdown) other.open = false;
+      }
     });
+  }
+  document.addEventListener("click", event => {
+    if (!toggle.contains(event.target) && (!menu.contains(event.target) || event.target.closest("a"))) closeMenu();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    if (menu.classList.contains("expanded")) toggle.focus();
+    else menu.querySelector("details[open] summary")?.focus();
+    closeMenu();
+  });
+  document.querySelector(".mast").addEventListener("focusout", event => {
+    if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget) closeMenu();
+  });
+}
+
+function wireModeTabs() {
+  for (const button of elements.modeJumps) {
+    button.addEventListener("click", () => setActiveMode(button.dataset.mode));
   }
 
-  for (const button of elements.modeJumps) {
-    button.addEventListener("click", () => {
-      setActiveMode(button.dataset.mode);
-    });
-  }
+  const followLocation = () => {
+    const target = [...elements.modeTabs].find(item => item.hash === location.hash);
+    const mode = target ? target.hash.slice(1) : "home";
+    if (mode !== state.mode) setActiveMode(mode, false);
+  };
+  window.addEventListener("hashchange", followLocation);
+  history.scrollRestoration = "manual";
+  followLocation();
+}
+
+function selectDashboardView(view = "all") {
+  const type = ["DEB", "R/B"].includes(view) ? view : "all";
+  const status = view === "active" ? "active" : "all";
+  state.filters = { orbit: "all", type, status, owner: "all", minRisk: 0 };
+  elements.orbitFilter.value = "all";
+  elements.typeFilter.value = type;
+  elements.statusFilter.value = status;
+  elements.ownerFilter.value = "all";
+  elements.riskFilter.value = "0";
+  elements.riskFilterValue.textContent = "0";
+  updateAll();
+  if (state.mode !== "dashboard") setActiveMode("dashboard");
 }
 
 function setSettingsDrawer(open) {
@@ -8757,12 +8855,53 @@ function wireMissionComparisonControls() {
   });
 }
 
+const visibleCanvases = new Set();
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+function observeMissionCanvases() {
+  const observer = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) visibleCanvases.add(target);
+      else visibleCanvases.delete(target);
+    }
+    if (visibleCanvases.has(elements.missionReplayCanvas)) startMissionReplayLoop();
+    else stopMissionReplayLoop();
+    if (hasVisiblePreview()) startTrafficAnimationLoop();
+    else stopTrafficAnimationLoop();
+  });
+  for (const canvas of [elements.missionReplayCanvas, elements.studioPreviewCanvas, elements.trafficMapCanvas, elements.trafficRadarCanvas]) {
+    observer.observe(canvas);
+  }
+  reducedMotionQuery.addEventListener("change", () => {
+    if (reducedMotionQuery.matches) {
+      state.missionReplay.playing = false;
+      stopMissionReplayLoop();
+      stopTrafficAnimationLoop();
+      scheduleWorkspaceResizeRender();
+    } else startTrafficAnimationLoop();
+  });
+}
+
+function hasVisiblePreview() {
+  if (state.mode === "studio") return visibleCanvases.has(elements.studioPreviewCanvas);
+  return state.mode === "traffic" && (visibleCanvases.has(elements.trafficMapCanvas) || visibleCanvases.has(elements.trafficRadarCanvas));
+}
+
 function wireMissionReplayControls() {
+  if (state.display.reduceMotion || reducedMotionQuery.matches) state.missionReplay.playing = false;
+
+  function setPlayback(playing) {
+    if (playing && state.missionReplay.clock >= MISSION_REPLAY_DURATION) state.missionReplay.clock = 0;
+    state.missionReplay.playing = playing;
+    if (playing) startMissionReplayLoop();
+    else stopMissionReplayLoop();
+    renderMissionReplay();
+  }
+
   elements.missionReplayScenario?.addEventListener("change", () => {
     state.missionReplay.scenarioId = elements.missionReplayScenario.value;
     state.missionReplay.clock = 0;
-    state.missionReplay.playing = true;
-    renderMissionReplay();
+    setPlayback(!state.display.reduceMotion && !reducedMotionQuery.matches);
   });
 
   elements.missionReplayCamera?.addEventListener("change", () => {
@@ -8771,22 +8910,17 @@ function wireMissionReplayControls() {
   });
 
   elements.missionReplayPlayPause?.addEventListener("click", () => {
-    state.missionReplay.playing = !state.missionReplay.playing;
-    state.missionReplay.lastFrame = performance.now();
-    renderMissionReplay();
+    setPlayback(!state.missionReplay.playing);
   });
 
   elements.missionReplayRestart?.addEventListener("click", () => {
     state.missionReplay.clock = 0;
-    state.missionReplay.playing = true;
-    state.missionReplay.lastFrame = performance.now();
-    renderMissionReplay();
+    setPlayback(true);
   });
 
   elements.missionReplayScrubber?.addEventListener("input", () => {
     state.missionReplay.clock = (Number(elements.missionReplayScrubber.value) / 1000) * MISSION_REPLAY_DURATION;
-    state.missionReplay.playing = false;
-    renderMissionReplay();
+    setPlayback(false);
   });
 
   elements.downloadMissionAutopsy?.addEventListener("click", exportMissionAutopsy);
@@ -8936,8 +9070,6 @@ function wireMissionStudioControls() {
 }
 
 function wireControls() {
-  wireModeTabs();
-  wireDisplaySettings();
   wireTimeMachineControls();
   wireWeatherControls();
   wireEncyclopediaControls();
@@ -9025,22 +9157,7 @@ function wireControls() {
     });
   }
 
-  elements.resetFilters.addEventListener("click", () => {
-    state.filters = {
-      orbit: "all",
-      type: "all",
-      status: "all",
-      owner: "all",
-      minRisk: 0
-    };
-    elements.orbitFilter.value = "all";
-    elements.typeFilter.value = "all";
-    elements.statusFilter.value = "all";
-    elements.ownerFilter.value = "all";
-    elements.riskFilter.value = "0";
-    elements.riskFilterValue.textContent = "0";
-    updateAll();
-  });
+  elements.resetFilters.addEventListener("click", () => selectDashboardView());
 
   elements.exportCsv.addEventListener("click", exportFilteredCsv);
   elements.downloadOrbitJson.addEventListener("click", exportOrbitJson);
@@ -9062,9 +9179,11 @@ function wireControls() {
 }
 
 function startMissionReplayLoop() {
-  if (state.missionReplay.animationId || state.mode !== "replay") {
+  if (state.missionReplay.animationId || state.mode !== "replay" || !state.missionReplay.playing ||
+      document.hidden || !visibleCanvases.has(elements.missionReplayCanvas)) {
     return;
   }
+  state.missionReplay.lastFrame = performance.now();
 
   const frame = (now) => {
     state.missionReplay.animationId = null;
@@ -9074,12 +9193,12 @@ function startMissionReplayLoop() {
       return;
     }
 
-    if (state.missionReplay.playing && !state.display.reduceMotion) {
+    if (state.missionReplay.playing) {
       const previous = state.missionReplay.lastFrame || now;
       const delta = Math.min(0.14, (now - previous) / 1000);
       state.missionReplay.clock += delta;
 
-      if (state.missionReplay.clock > MISSION_REPLAY_DURATION) {
+      if (state.missionReplay.clock >= MISSION_REPLAY_DURATION) {
         state.missionReplay.clock = MISSION_REPLAY_DURATION;
         state.missionReplay.playing = false;
       }
@@ -9087,13 +9206,13 @@ function startMissionReplayLoop() {
 
     state.missionReplay.lastFrame = now;
     const scenario = currentReplayScenario();
-    drawMissionReplayCanvas(scenario, missionReplayProgress(scenario), now);
-    if (now - state.missionReplay.lastDomRender > 250) {
+    drawMissionReplayCanvas(scenario, missionReplayProgress(scenario));
+    if (!state.missionReplay.playing || now - state.missionReplay.lastDomRender > 250) {
       state.missionReplay.lastDomRender = now;
       renderMissionReplay({ drawCanvas: false });
     }
 
-    state.missionReplay.animationId = requestAnimationFrame(frame);
+    if (state.missionReplay.playing) state.missionReplay.animationId = requestAnimationFrame(frame);
   };
 
   state.missionReplay.animationId = requestAnimationFrame(frame);
@@ -9107,7 +9226,8 @@ function stopMissionReplayLoop() {
 }
 
 function startTrafficAnimationLoop() {
-  if (state.traffic.animationId || !["studio", "traffic"].includes(state.mode)) {
+  if (state.traffic.animationId || !hasVisiblePreview() || state.display.reduceMotion ||
+      document.hidden || reducedMotionQuery.matches) {
     return;
   }
 
@@ -9119,7 +9239,7 @@ function startTrafficAnimationLoop() {
     }
 
     if (state.mode === "studio") {
-      drawStudioPreview(selectedStudioDesign(), now);
+      drawStudioPreview(state.studio.previewDesign, now);
     }
 
     if (state.mode === "traffic") {
@@ -9129,8 +9249,8 @@ function startTrafficAnimationLoop() {
         sample: representativeObjects(state.objects, [], state.display.reduceMotion ? 80 : 120)
       };
       state.traffic.frameCache = cache;
-      drawTrafficMap(cache.alerts, cache.shells, now, cache.sample);
-      drawTrafficRadar(cache.alerts, now);
+      if (visibleCanvases.has(elements.trafficMapCanvas)) drawTrafficMap(cache.alerts, cache.shells, now, cache.sample);
+      if (visibleCanvases.has(elements.trafficRadarCanvas)) drawTrafficRadar(cache.alerts, now);
     }
 
     state.traffic.animationId = requestAnimationFrame(frame);
@@ -9201,255 +9321,6 @@ function scheduleWorkspaceResizeRender() {
   });
 }
 
-function introSeenThisSession() {
-  try {
-    return sessionStorage.getItem("orbitguard-intro-seen-v2") === "true";
-  } catch {
-    return false;
-  }
-}
-
-function rememberIntroSeen() {
-  try {
-    sessionStorage.setItem("orbitguard-intro-seen-v2", "true");
-  } catch {
-    // Storage can be blocked in some privacy modes; the intro still closes normally.
-  }
-}
-
-function drawOrbitGuardIntroFrame(now, progress) {
-  const canvas = elements.introCanvas;
-  if (!canvas) return;
-
-  const { context, width, height } = setCanvasSize(canvas);
-  const eased = easeInOutCubic(progress);
-  const centerX = width * 0.5;
-  const centerY = height * 0.5;
-  context.clearRect(0, 0, width, height);
-
-  const backdrop = context.createLinearGradient(0, 0, width, height);
-  backdrop.addColorStop(0, "#020617");
-  backdrop.addColorStop(0.42, "#09142f");
-  backdrop.addColorStop(0.68, "#0b1128");
-  backdrop.addColorStop(1, "#020617");
-  context.fillStyle = backdrop;
-  context.fillRect(0, 0, width, height);
-
-  context.save();
-  context.globalCompositeOperation = "lighter";
-  const softGlow = context.createRadialGradient(centerX, centerY, 10, centerX, centerY, Math.min(width, height) * (0.34 + eased * 0.18));
-  softGlow.addColorStop(0, `rgb(96 165 250 / ${0.18 + eased * 0.16})`);
-  softGlow.addColorStop(0.48, "rgb(129 140 248 / 0.08)");
-  softGlow.addColorStop(1, "rgb(2 6 23 / 0)");
-  context.fillStyle = softGlow;
-  context.fillRect(0, 0, width, height);
-  context.restore();
-
-  for (let index = 0; index < 140; index += 1) {
-    const depth = 0.25 + seededUnit(index + 12) * 0.75;
-    const rawX = seededUnit(index + 22) * width;
-    const rawY = seededUnit(index + 32) * height;
-    const parallax = 1 + eased * depth * 0.08;
-    const x = centerX + (rawX - centerX) * parallax + Math.sin(now * 0.00018 + index) * depth * 7;
-    const y = centerY + (rawY - centerY) * parallax + eased * depth * 18;
-    const twinkle = 0.22 + Math.sin(now * 0.0012 + index) * 0.16 + depth * 0.36;
-    context.fillStyle = `rgb(226 242 255 / ${clamp(twinkle, 0.12, 0.88)})`;
-    context.beginPath();
-    context.arc(x, y, 0.45 + depth * 1.15, 0, Math.PI * 2);
-    context.fill();
-  }
-
-  const earthFade = clamp((progress - 0.06) / 0.18, 0, 1);
-  if (earthFade > 0) {
-    const earthProgress = easeInOutCubic(earthFade);
-    const cameraPush = easeInOutCubic(clamp(progress / 0.72, 0, 1));
-    const earthRadius = Math.min(width, height) * (0.055 + cameraPush * 0.17);
-    const planetY = height * (0.5 + (1 - cameraPush) * 0.025);
-
-    context.save();
-    context.globalAlpha = earthFade;
-    context.shadowColor = "rgb(96 165 250 / 0.44)";
-    context.shadowBlur = 44;
-    drawDigitalTwinEarth(context, centerX, planetY, earthRadius, now);
-    context.restore();
-
-    const ringProgress = clamp((progress - 0.25) / 0.22, 0, 1);
-    if (ringProgress > 0) {
-      const orbitRings = [
-        { scale: 1.4, rotation: -0.22, color: "#93c5fd" },
-        { scale: 1.85, rotation: 0.14, color: "#c4b5fd" },
-        { scale: 2.34, rotation: 0.38, color: "#fbbf24" }
-      ];
-
-      context.save();
-      context.globalAlpha = ringProgress;
-      orbitRings.forEach(({ scale, rotation, color }, index) => {
-        const spin = Math.sin(now * 0.00028 + index) * 0.08;
-        context.strokeStyle = hexToRgba(color, 0.34);
-        context.lineWidth = 1.4;
-        context.beginPath();
-        context.ellipse(centerX, planetY, earthRadius * scale, earthRadius * scale * 0.34, rotation + spin, 0, Math.PI * 2 * ringProgress);
-        context.stroke();
-      });
-
-      const scanAngle = -Math.PI * 0.85 + progress * Math.PI * 4.2;
-      context.strokeStyle = "rgb(56 189 248 / 0.34)";
-      context.lineWidth = 2;
-      context.beginPath();
-      context.arc(centerX, planetY, earthRadius * 1.18, scanAngle, scanAngle + Math.PI * 0.72);
-      context.stroke();
-
-      context.strokeStyle = `rgb(147 197 253 / ${0.08 + ringProgress * 0.1})`;
-      context.lineWidth = 1;
-      for (let offset = 0; offset < 3; offset += 1) {
-        context.beginPath();
-        context.arc(centerX, planetY, earthRadius * (2.65 + offset * 0.3), 0, Math.PI * 2);
-        context.stroke();
-      }
-      context.restore();
-
-      const pointFade = clamp((progress - 0.42) / 0.2, 0, 1);
-      context.save();
-      context.globalAlpha = pointFade;
-      const colors = ["#93c5fd", "#93c5fd", "#f87171", "#fbbf24", "#a78bfa"];
-      for (let index = 0; index < 38; index += 1) {
-        const orbitScale = 1.4 + seededUnit(index + 72) * 0.95;
-        const angle = seededUnit(index + 82) * Math.PI * 2 + now * 0.00035 * (0.6 + seededUnit(index + 92));
-        const x = centerX + Math.cos(angle) * earthRadius * orbitScale;
-        const y = planetY + Math.sin(angle) * earthRadius * orbitScale * 0.34;
-        const color = colors[index % colors.length];
-        context.fillStyle = color;
-        context.shadowColor = color;
-        context.shadowBlur = 8;
-        context.beginPath();
-        context.arc(x, y, 1.4 + seededUnit(index + 102) * 1.3, 0, Math.PI * 2);
-        context.fill();
-      }
-      context.restore();
-    }
-
-    const satelliteProgress = clamp((progress - 0.34) / 0.42, 0, 1);
-    if (satelliteProgress > 0 && satelliteProgress < 1) {
-      const satEase = easeInOutCubic(satelliteProgress);
-      const satX = width * (-0.12 + satEase * 1.24);
-      const satY = height * (0.31 + Math.sin(satEase * Math.PI) * 0.12);
-      drawIntroSatellite(context, satX, satY, 0.82 + satEase * 0.18, -0.22);
-    }
-  }
-}
-
-function drawIntroSatellite(context, x, y, scale, rotation) {
-  context.save();
-  context.translate(x, y);
-  context.rotate(rotation);
-  context.scale(scale, scale);
-  context.globalCompositeOperation = "lighter";
-
-  const trail = context.createLinearGradient(-120, 0, -16, 0);
-  trail.addColorStop(0, "rgb(96 165 250 / 0)");
-  trail.addColorStop(1, "rgb(96 165 250 / 0.36)");
-  context.strokeStyle = trail;
-  context.lineWidth = 2;
-  context.beginPath();
-  context.moveTo(-120, 0);
-  context.lineTo(-16, 0);
-  context.stroke();
-
-  context.fillStyle = "rgb(226 232 240 / 0.95)";
-  context.strokeStyle = "rgb(147 197 253 / 0.65)";
-  context.lineWidth = 1.2;
-  context.beginPath();
-  context.roundRect(-12, -7, 24, 14, 3);
-  context.fill();
-  context.stroke();
-
-  context.fillStyle = "rgb(96 165 250 / 0.72)";
-  context.fillRect(-38, -10, 20, 20);
-  context.fillRect(18, -10, 20, 20);
-  context.strokeRect(-38, -10, 20, 20);
-  context.strokeRect(18, -10, 20, 20);
-
-  context.fillStyle = "rgb(248 250 252 / 0.9)";
-  context.beginPath();
-  context.arc(0, 0, 2.2, 0, Math.PI * 2);
-  context.fill();
-
-  context.restore();
-}
-
-function setupOrbitGuardIntro() {
-  const intro = elements.introScreen;
-  const skipButton = elements.skipIntro;
-  const statusText = elements.introStatusText;
-  const duration = 5400;
-
-  if (!intro) {
-    document.body.classList.remove("intro-active");
-    return;
-  }
-
-  document.body.classList.add("intro-active");
-
-  const closeIntro = () => {
-    if (state.intro.closing) return;
-    state.intro.closing = true;
-
-    for (const timer of state.intro.timers) {
-      clearTimeout(timer);
-    }
-    state.intro.timers = [];
-    window.orbitGuardClearIntroFallback?.();
-
-    if (state.intro.animationId) {
-      cancelAnimationFrame(state.intro.animationId);
-      state.intro.animationId = null;
-    }
-
-    skipButton?.removeEventListener("click", closeIntro);
-    intro.classList.add("intro-hidden");
-    document.body.classList.remove("intro-active");
-    rememberIntroSeen();
-  };
-
-  window.orbitGuardCloseIntro = closeIntro;
-
-  if (introSeenThisSession()) {
-    intro.classList.add("intro-hidden");
-    document.body.classList.remove("intro-active");
-    return;
-  }
-
-  const messages = [
-    "Initializing Mission Systems...",
-    "Scanning Paths...",
-    "Mapping Debris...",
-    "Preparing Dashboard...",
-    "OrbitGuard online."
-  ];
-
-  messages.forEach((message, index) => {
-    const timer = setTimeout(() => {
-      if (!state.intro.closing && statusText) {
-        statusText.textContent = message;
-      }
-    }, index * 1000);
-    state.intro.timers.push(timer);
-  });
-
-  const startedAt = performance.now();
-  const frame = (now) => {
-    const progress = clamp((now - startedAt) / duration, 0, 1);
-    drawOrbitGuardIntroFrame(now, progress);
-    if (progress < 1 && !state.intro.closing) {
-      state.intro.animationId = requestAnimationFrame(frame);
-    }
-  };
-
-  state.intro.animationId = requestAnimationFrame(frame);
-  state.intro.timers.push(setTimeout(closeIntro, duration));
-  skipButton?.addEventListener("click", closeIntro);
-}
-
 function setupThemeControls() {
   loadDisplaySettings();
   setDisplayControls();
@@ -9470,6 +9341,7 @@ function setupInteractiveSpaceEffects() {
     return;
   }
   const pointerFine = window.matchMedia("(pointer: fine)");
+  const craftDialog = document.getElementById("craftDetails");
   const pointer = {
     x: window.innerWidth * 0.5,
     y: window.innerHeight * 0.38,
@@ -9484,7 +9356,8 @@ function setupInteractiveSpaceEffects() {
   let stars = [];
 
   function canUseCursorEffects() {
-    return pointerFine.matches && state.display.gravityCursor && !state.display.reduceMotion;
+    return pointerFine.matches && state.display.gravityCursor && !state.display.reduceMotion
+      && !reducedMotionQuery.matches && !craftDialog.open;
   }
 
   function setCursorState() {
@@ -9645,7 +9518,8 @@ function setupInteractiveSpaceEffects() {
     }
 
     const interactive = canUseCursorEffects();
-    const renderTime = state.display.reduceMotion ? 0 : time;
+    const reduceMotion = state.display.reduceMotion || reducedMotionQuery.matches;
+    const renderTime = reduceMotion ? 0 : time;
     pointer.x += (pointer.targetX - pointer.x) * (interactive ? 0.18 : 0.04);
     pointer.y += (pointer.targetY - pointer.y) * (interactive ? 0.18 : 0.04);
 
@@ -9653,11 +9527,15 @@ function setupInteractiveSpaceEffects() {
     cursor.style.top = `${pointer.y}px`;
     setCursorState();
 
-    context.clearRect(0, 0, width, height);
-    drawNebula(renderTime, interactive);
-    drawStars(renderTime, interactive);
-    drawSingularityLens(renderTime, interactive);
+    if (state.mode !== "home") {
+      context.clearRect(0, 0, width, height);
+      drawNebula(renderTime, interactive);
+      drawStars(renderTime, interactive);
+      drawSingularityLens(renderTime, interactive);
+    }
 
+    if (reduceMotion || (state.mode === "home" && (!interactive ||
+        Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) < .2))) return;
     state.spaceEffects.animationId = requestAnimationFrame(drawFrame);
   }
 
@@ -9675,18 +9553,26 @@ function setupInteractiveSpaceEffects() {
   }
 
   window.addEventListener("pointermove", (event) => {
+    startSpaceEffects();
     pointer.targetX = event.clientX;
     pointer.targetY = event.clientY;
     pointer.active = true;
     cursor.classList.toggle("interface-hover", Boolean(event.target.closest("button, a, input, select, textarea, label")));
-    document.documentElement.style.setProperty("--space-x", `${(event.clientX / Math.max(window.innerWidth, 1)) * 100}%`);
-    document.documentElement.style.setProperty("--space-y", `${(event.clientY / Math.max(window.innerHeight, 1)) * 100}%`);
+    if (state.mode !== "home") {
+      document.documentElement.style.setProperty("--space-x", `${(event.clientX / Math.max(window.innerWidth, 1)) * 100}%`);
+      document.documentElement.style.setProperty("--space-y", `${(event.clientY / Math.max(window.innerHeight, 1)) * 100}%`);
+    }
   }, { passive: true });
 
   window.addEventListener("pointerleave", () => {
     pointer.active = false;
+    setCursorState();
   });
 
+  document.addEventListener("orbitguard:mode", startSpaceEffects);
+  reducedMotionQuery.addEventListener("change", startSpaceEffects);
+  craftDialog.addEventListener("close", startSpaceEffects);
+  new MutationObserver(startSpaceEffects).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   if (typeof pointerFine.addEventListener === "function") {
     pointerFine.addEventListener("change", setCursorState);
   } else if (typeof pointerFine.addListener === "function") {
@@ -9759,6 +9645,11 @@ function exportReportJson() {
 }
 
 async function init() {
+  const showOverview = setupHome();
+  wireNavigationMenu();
+  wireDisplaySettings();
+  const topics = loadEncyclopediaTopics();
+  for (const button of elements.modeJumps) button.disabled = true;
   try {
     const response = await fetch(DATA_URL);
 
@@ -9768,32 +9659,33 @@ async function init() {
 
     const payload = await response.json();
     applyCatalogPayload(payload);
+    document.getElementById("aboutCatalogCount").textContent = numberFormat(state.objects.length);
 
     renderDataSourceStatus();
     configureTimeMachineControls();
     populateOwners();
-    await loadEncyclopediaTopics();
     loadStudioScenarios();
-    wireControls();
     readLaunchInputs();
     populateOperatorSelect();
     updateAll();
     renderTimeMachine();
+    showOverview(state.objects, catalogGeneratedDate(), selectDashboardView);
+    wireControls();
+    observeMissionCanvases();
+    wireModeTabs();
+    for (const button of elements.modeJumps) button.disabled = false;
+    await topics;
     loadWeatherData();
     maybeRefreshCatalogInBackground();
   } catch (error) {
     state.catalog.lastError = error.message;
     renderDataSourceStatus("error");
-    document.querySelector("main").innerHTML = `
-      <section class="panel">
-        <h2>Dataset unavailable</h2>
-        <p class="empty-state">${error.message}. Run <code>node scripts/update-data.mjs</code>, then start <code>node server.mjs</code>.</p>
-      </section>
-    `;
+    console.error("OrbitGuard initialization failed", error);
+    elements.dataSource.textContent = "Catalog unavailable. Reload to retry";
+    elements.dataSource.onclick = () => location.reload();
   }
 }
 
-setupOrbitGuardIntro();
 setupThemeControls();
 setupInteractiveSpaceEffects();
 init();
