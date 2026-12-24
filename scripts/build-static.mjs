@@ -5,6 +5,8 @@ await mkdir("dist", { recursive: true });
 
 await copyFile("index.html", "dist/index.html");
 await copyFile("styles.css", "dist/styles.css");
+// Keep Google's ownership verification available across deployments.
+await copyFile("google22da4808f8861b99.html", "dist/google22da4808f8861b99.html");
 
 await cp("src", "dist/src", { recursive: true });
 await cp("data", "dist/data", { recursive: true });
