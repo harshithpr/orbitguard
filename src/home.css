@@ -13,6 +13,21 @@ body:has(:is(#dashboardMode,#simulatorMode).active) .space-backdrop { display:no
   box-shadow: none;
 }
 :is(#dashboardMode,#simulatorMode) h2 { font-family: var(--font-ui); }
+:is(#dashboardMode,#simulatorMode) :is(button,.top-link,select,input[type="number"]) {
+  border-radius: 7px;
+  box-shadow: none;
+  font-family: var(--font-ui);
+}
+:is(#dashboardMode,#simulatorMode) .panel-heading { gap: 1rem; flex-wrap: wrap; }
+:is(#dashboardMode,#simulatorMode) .panel-note { max-width: 65ch; line-height: 1.55; }
+:is(#dashboardMode,#simulatorMode) .metric strong { font-variant-numeric: tabular-nums; }
+:is(#dashboardMode,#simulatorMode) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+#dashboardMode .control-band { gap: .8rem; }
+#simulatorMode .launch-hud { backdrop-filter: none; background: #081323ed; }
+.launch-viewport, .orbit-scene { scroll-margin-top: 5.5rem; }
 #launchPhaseList button {
   width:100%; text-align:left; line-height:1.35; white-space:normal;
   box-shadow:none; border-radius:8px; min-height:44px;

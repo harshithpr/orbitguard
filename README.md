@@ -80,6 +80,15 @@ The live site also uses this same branded preview for OpenGraph and Twitter/X ca
 https://orbitguard.vercel.app/public/og-image.png
 ```
 
+## Practical Guides
+
+Lightweight pages that explain the tools, assumptions and limitations without loading the 3D workspace:
+
+- [Satellite mission design](https://orbitguard.vercel.app/guides/satellite-mission-design.html)
+- [Orbital debris risk](https://orbitguard.vercel.app/guides/orbital-debris-risk.html)
+- [Launch impact simulation](https://orbitguard.vercel.app/guides/launch-impact-simulation.html)
+- [Space sustainability](https://orbitguard.vercel.app/guides/space-sustainability.html)
+
 ## Tech Stack
 
 - **Frontend:** HTML, CSS, JavaScript
