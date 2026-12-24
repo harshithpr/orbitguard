@@ -1,0 +1,67 @@
+/* Shared workspace surfaces. Theme variables remain user-configurable. */
+:root { --bubble-radius:8px; --bubble-radius-lg:8px; }
+:root:is([data-theme="soft-blue"],[data-theme="deep-space"]) {
+  --bg-main:#040912;
+  --bg-panel:#091321;
+  --bg-card:#101c2c;
+  --border:rgb(145 181 223 / 20%);
+  --text-muted:#b7c7db;
+  --accent:#63bdff;
+  --accent-soft:rgb(99 189 255 / 12%);
+}
+body:not(.home-active) { background:var(--bg-main); }
+body:not(.home-active) .space-backdrop { display:none; }
+body:not(.home-active) main {
+  width:min(1440px,94%); margin-inline:auto; padding:1.5rem 0 2.5rem;
+}
+.mode-panel:not(.home-mode) { --font-heading:var(--font-ui); }
+.mode-panel:not(.home-mode) :is(h2,h3,h4) { font-family:var(--font-ui); letter-spacing:0; }
+.mode-panel:not(.home-mode) :is(button,.top-link,input,select) {
+  font-family:var(--font-ui); border-radius:7px; box-shadow:none;
+  max-width:100%;
+}
+.mode-panel:not(.home-mode) :is(button,.top-link,select) { min-height:2.5rem; }
+.mode-panel:not(.home-mode) :is(button,a,input,select):focus-visible {
+  outline:2px solid var(--accent); outline-offset:3px;
+}
+.mode-panel:not(.home-mode) :is(.panel,.metric,.command-hero,.studio-option-card,.report-card,.weather-chip,.topic-card,.traffic-alert-card,.forecast-card,.operator-card,.autopsy-card,.comparison-card,.founder-card) {
+  box-shadow:none; backdrop-filter:none; border-radius:8px;
+}
+.mode-panel:not(.home-mode) > .panel,
+.mode-panel:not(.home-mode) .command-hero {
+  background:transparent; border:0; border-bottom:1px solid var(--line);
+  border-radius:0; padding:1.25rem 0;
+}
+.mode-panel:not(.home-mode) :is(.panel,.metric,.command-hero):hover {
+  transform:none; box-shadow:none;
+}
+.mode-panel:not(.home-mode) .panel-heading { flex-wrap:wrap; gap:1rem; }
+.mode-panel:not(.home-mode) .command-hero h2 { font-size:1.8rem; line-height:1.2; }
+.mode-panel:not(.home-mode) .panel-note { max-width:70ch; line-height:1.6; font-size:.94rem; }
+.mode-panel:not(.home-mode) .metric strong { font-variant-numeric:tabular-nums; }
+.mode-panel:not(.home-mode) :is(th,td) { padding:.7rem .8rem; }
+.mode-panel:not(.home-mode) :is(th,.eyebrow) { letter-spacing:0; }
+.mode-panel:not(.home-mode) th { background:var(--panel-2); }
+.mode-panel:not(.home-mode) tbody tr:hover { background:var(--accent-soft); }
+.mode-panel:not(.home-mode) :is(.table-wrap,.table-scroll) { overflow-x:auto; }
+.mode-panel:not(.home-mode) :is(.about-hero-card,.about-bubble-card,.about-detail-card) {
+  background:transparent; border:0; box-shadow:none; border-radius:0;
+}
+.about-hero-card { min-height:0; padding:1.25rem 0 2rem; }
+.about-hero-copy h2 { font-size:3rem; line-height:1.08; max-width:none; }
+.about-hero-copy .about-lead { font-size:1.1rem; }
+.founder-card h3 { font-size:1.65rem; }
+.founder-signature { font-size:2.5rem; }
+.founder-card { background:var(--panel); min-height:0; align-content:start; }
+.founder-logo-mark { position:static; width:40px; height:40px; filter:none; }
+.founder-orbit { display:none; }
+.report-body .report-section { background:transparent; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:1.2rem 0; }
+.report-body .report-section:last-child { border-bottom:0; }
+.settings-drawer { border-radius:0; box-shadow:-12px 0 32px #0003; backdrop-filter:none; }
+.settings-drawer :is(select,button,input) { border-radius:7px; }
+@media(max-width:720px) {
+  body:not(.home-active) main { width:94%; padding-top:.8rem; }
+  .mode-panel:not(.home-mode) .command-hero h2 { font-size:1.5rem; }
+  .about-hero-copy h2 { font-size:2.25rem; }
+}
+

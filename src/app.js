@@ -9116,7 +9116,6 @@ function setupInteractiveSpaceEffects() {
 
     const interactive = canUseCursorEffects();
     const reduceMotion = state.display.reduceMotion || reducedMotionQuery.matches;
-    const renderTime = reduceMotion ? 0 : time;
     pointer.x += (pointer.targetX - pointer.x) * (interactive ? 0.18 : 0.04);
     pointer.y += (pointer.targetY - pointer.y) * (interactive ? 0.18 : 0.04);
 
@@ -9124,16 +9123,8 @@ function setupInteractiveSpaceEffects() {
     cursor.style.top = `${pointer.y}px`;
     setCursorState();
 
-    const backdrop = !["home", "simulator", "dashboard"].includes(state.mode);
-    if (backdrop) {
-      context.clearRect(0, 0, width, height);
-      drawNebula(renderTime, interactive);
-      drawStars(renderTime, interactive);
-      drawSingularityLens(renderTime, interactive);
-    }
-
-    if (reduceMotion || (!backdrop && (!interactive ||
-        Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) < .2))) return;
+    if (reduceMotion || !interactive ||
+        Math.abs(pointer.x - pointer.targetX) + Math.abs(pointer.y - pointer.targetY) < .2) return;
     state.spaceEffects.animationId = requestAnimationFrame(drawFrame);
   }
 
@@ -9156,10 +9147,6 @@ function setupInteractiveSpaceEffects() {
     pointer.targetY = event.clientY;
     pointer.active = true;
     cursor.classList.toggle("interface-hover", Boolean(event.target.closest("button, a, input, select, textarea, label")));
-    if (!["home", "simulator", "dashboard"].includes(state.mode)) {
-      document.documentElement.style.setProperty("--space-x", `${(event.clientX / Math.max(window.innerWidth, 1)) * 100}%`);
-      document.documentElement.style.setProperty("--space-y", `${(event.clientY / Math.max(window.innerHeight, 1)) * 100}%`);
-    }
   }, { passive: true });
 
   window.addEventListener("pointerleave", () => {
