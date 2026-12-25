@@ -164,6 +164,8 @@ OrbitGuard was built by **Harshith Pranav Praveen**, a high school student inter
 
 ## Credits
 
+- Planet maps: [Solar System Scope / INOVE](https://www.solarsystemscope.com/textures/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Resized to 1024 pixels and converted to WebP. These are illustrative composite maps, not live observations.
+
 - Public orbital catalog data: [CelesTrak](https://celestrak.org/)
 - Space-weather data: NOAA Space Weather Prediction Center
 - 3D rendering: Three.js

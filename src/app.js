@@ -5558,13 +5558,10 @@ function renderSolarEnvironmentScene(THREE) {
 
 function buildMoonEnvironment(THREE, group) {
   const moonTexture = createMoonTexture(THREE);
-  const moonBump = createMoonBumpTexture(THREE);
   const moon = new THREE.Mesh(
-    new THREE.SphereGeometry(0.82, 128, 128),
+    new THREE.SphereGeometry(0.82, 64, 48),
     new THREE.MeshStandardMaterial({
       map: moonTexture,
-      bumpMap: moonBump,
-      bumpScale: 0.055,
       roughness: 0.95,
       metalness: 0.02
     })
@@ -5599,21 +5596,17 @@ function buildMoonEnvironment(THREE, group) {
 
 function buildMarsEnvironment(THREE, group) {
   const marsTexture = createMarsTexture(THREE);
-  const marsBump = createMarsBumpTexture(THREE);
   const mars = new THREE.Mesh(
-    new THREE.SphereGeometry(0.86, 128, 128),
+    new THREE.SphereGeometry(0.86, 64, 48),
     new THREE.MeshStandardMaterial({
       map: marsTexture,
-      bumpMap: marsBump,
-      bumpScale: 0.04,
       roughness: 0.92,
       metalness: 0.02
     })
   );
   mars.userData.rotateSpeed = 0.00042;
   group.add(mars);
-  group.add(createAtmosphereGlow(THREE, 0.96, 0xf97316, 0.12));
-  group.add(createMarsDustShell(THREE));
+  group.add(createAtmosphereGlow(THREE, 0.89, 0xd99d79, 0.05));
 
   addTiltedOrbitRing(THREE, group, 1.32, 0xf97316, 0.64, 0.18);
   addTiltedOrbitRing(THREE, group, 1.78, 0xfca5a5, 0.58, -0.12);
@@ -5681,13 +5674,13 @@ function buildSolarSystemOverview(THREE, group) {
     const material = planetInfo.emissive
       ? new THREE.MeshBasicMaterial({ map: planetInfo.texture, color: 0xfff0a6 })
       : new THREE.MeshStandardMaterial({ map: planetInfo.texture, roughness: 0.74, metalness: 0.03 });
-    const planet = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 64), material);
+    const planet = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), material);
     planet.position.set(Math.cos(angle) * orbit, 0, Math.sin(angle) * orbit * 0.42);
     planet.userData.rotateSpeed = 0.00025 + radius * 0.001;
     group.add(planet, createBodyLabel(THREE, name, planet.position.x, radius + 0.2, planet.position.z));
 
     if (planetInfo.glow) {
-      const glow = createAtmosphereGlow(THREE, radius * 1.45, planetInfo.glow, 0.11);
+      const glow = createAtmosphereGlow(THREE, radius * 1.06, planetInfo.glow, 0.05);
       glow.position.copy(planet.position);
       group.add(glow);
     }
@@ -5710,7 +5703,7 @@ function buildSolarSystemOverview(THREE, group) {
   group.add(createAsteroidBelt(THREE, 2.25, 2.54));
   addMissionArc(THREE, group, 0x60a5fa, 1.9, -1.45, 0.55);
   addMissionArc(THREE, group, 0xa78bfa, 2.6, -1.25, 0.85);
-  group.add(createBodyLabel(THREE, "Mission paths are schematic", 0.2, -0.72, 0));
+  group.add(createBodyLabel(THREE, "Illustration: sizes, distances and paths not to scale", 0.2, -0.72, 0));
 }
 
 function createTextureFromCanvas(THREE, canvas) {
@@ -5720,9 +5713,16 @@ function createTextureFromCanvas(THREE, canvas) {
   return texture;
 }
 
+function loadPlanetTexture(THREE, name) {
+  const texture = new THREE.TextureLoader().load("public/planets/" + name + ".webp");
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
 function createTexturedBody(THREE, radius, texture, materialOptions = {}) {
   return new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 96, 96),
+    new THREE.SphereGeometry(radius, 64, 40),
     new THREE.MeshStandardMaterial({
       map: texture,
       roughness: 0.78,
@@ -5909,7 +5909,7 @@ function createPlanetRingSystem(THREE, radius, thin = false) {
 
   for (const [scale, tube, color, opacity] of bands) {
     group.add(new THREE.Mesh(
-      new THREE.TorusGeometry(radius * scale, tube, 8, 96),
+      new THREE.RingGeometry(radius * scale, radius * (scale + (thin ? .025 : .23)), 96),
       new THREE.MeshBasicMaterial({
         color,
         transparent: true,
@@ -5945,165 +5945,15 @@ function createAsteroidBelt(THREE, inner, outer) {
 }
 
 function createMoonTexture(THREE) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, "#eef2f7");
-  gradient.addColorStop(0.45, "#9aa3b1");
-  gradient.addColorStop(1, "#d9dee7");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  for (let index = 0; index < 26; index += 1) {
-    const x = seededUnit(index + 1601) * canvas.width;
-    const y = seededUnit(index + 1603) * canvas.height;
-    const rx = 28 + seededUnit(index + 1605) * 92;
-    const ry = rx * (0.36 + seededUnit(index + 1607) * 0.24);
-    ctx.fillStyle = index % 3 === 0 ? "rgb(51 65 85 / 0.2)" : "rgb(15 23 42 / 0.12)";
-    ctx.beginPath();
-    ctx.ellipse(x, y, rx, ry, seededUnit(index + 1609) * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  for (let index = 0; index < 180; index += 1) {
-    const x = seededUnit(index + 4) * canvas.width;
-    const y = seededUnit(index + 8) * canvas.height;
-    const radius = 3 + seededUnit(index + 12) * 34;
-    const rimAlpha = 0.14 + seededUnit(index) * 0.28;
-    const fillAlpha = 0.035 + seededUnit(index + 2) * 0.095;
-    ctx.strokeStyle = `rgb(15 23 42 / ${rimAlpha})`;
-    ctx.fillStyle = `rgb(15 23 42 / ${fillAlpha})`;
-    ctx.lineWidth = 0.8 + seededUnit(index + 18) * 2.2;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.strokeStyle = `rgb(248 250 252 / ${0.08 + seededUnit(index + 20) * 0.18})`;
-    ctx.beginPath();
-    ctx.arc(x - radius * 0.18, y - radius * 0.18, radius * 0.72, Math.PI * 0.95, Math.PI * 1.75);
-    ctx.stroke();
-  }
-
-  for (let ray = 0; ray < 9; ray += 1) {
-    const x = (0.18 + seededUnit(ray + 1711) * 0.68) * canvas.width;
-    const y = (0.18 + seededUnit(ray + 1713) * 0.62) * canvas.height;
-    ctx.strokeStyle = "rgb(248 250 252 / 0.13)";
-    ctx.lineWidth = 1;
-    for (let spoke = 0; spoke < 12; spoke += 1) {
-      const angle = (spoke / 12) * Math.PI * 2 + seededUnit(ray + 1717) * 0.2;
-      const length = 28 + seededUnit(ray * 31 + spoke) * 76;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + Math.cos(angle) * length, y + Math.sin(angle) * length * 0.55);
-      ctx.stroke();
-    }
-  }
-
-  return createTextureFromCanvas(THREE, canvas);
+  return loadPlanetTexture(THREE, "moon");
 }
 
 function createMarsTexture(THREE) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, "#6b2110");
-  gradient.addColorStop(0.22, "#a93d17");
-  gradient.addColorStop(0.52, "#d35c1f");
-  gradient.addColorStop(0.82, "#9a3412");
-  gradient.addColorStop(1, "#f2a268");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  for (let index = 0; index < 120; index += 1) {
-    ctx.fillStyle = index % 4 === 0 ? "rgb(254 215 170 / 0.28)" : "rgb(69 26 3 / 0.23)";
-    ctx.beginPath();
-    ctx.ellipse(
-      seededUnit(index + 7) * canvas.width,
-      seededUnit(index + 11) * canvas.height,
-      12 + seededUnit(index + 13) * 52,
-      3 + seededUnit(index + 17) * 14,
-      seededUnit(index + 19) * Math.PI,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-  }
-
-  ctx.strokeStyle = "rgb(69 26 3 / 0.52)";
-  ctx.lineWidth = 8;
-  ctx.beginPath();
-  ctx.moveTo(canvas.width * 0.16, canvas.height * 0.47);
-  ctx.bezierCurveTo(canvas.width * 0.32, canvas.height * 0.42, canvas.width * 0.46, canvas.height * 0.52, canvas.width * 0.67, canvas.height * 0.45);
-  ctx.bezierCurveTo(canvas.width * 0.76, canvas.height * 0.42, canvas.width * 0.82, canvas.height * 0.46, canvas.width * 0.9, canvas.height * 0.43);
-  ctx.stroke();
-  ctx.strokeStyle = "rgb(254 215 170 / 0.18)";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-
-  const olympusX = canvas.width * 0.32;
-  const olympusY = canvas.height * 0.35;
-  const olympus = ctx.createRadialGradient(olympusX, olympusY, 0, olympusX, olympusY, 44);
-  olympus.addColorStop(0, "rgb(254 215 170 / 0.42)");
-  olympus.addColorStop(0.38, "rgb(120 53 15 / 0.35)");
-  olympus.addColorStop(1, "rgb(120 53 15 / 0)");
-  ctx.fillStyle = olympus;
-  ctx.beginPath();
-  ctx.arc(olympusX, olympusY, 44, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "rgb(255 247 237 / 0.72)";
-  ctx.beginPath();
-  ctx.ellipse(canvas.width * 0.5, 24, 120, 18, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgb(255 247 237 / 0.48)";
-  ctx.beginPath();
-  ctx.ellipse(canvas.width * 0.52, canvas.height - 18, 94, 12, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  return createTextureFromCanvas(THREE, canvas);
+  return loadPlanetTexture(THREE, "mars");
 }
 
 function createSunTexture(THREE) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  const gradient = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 0, canvas.width / 2, canvas.height / 2, 560);
-  gradient.addColorStop(0, "#fff7ad");
-  gradient.addColorStop(0.48, "#facc15");
-  gradient.addColorStop(1, "#ea580c");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  for (let index = 0; index < 170; index += 1) {
-    ctx.strokeStyle = `rgb(255 255 255 / ${0.1 + seededUnit(index) * 0.16})`;
-    ctx.lineWidth = 1 + seededUnit(index + 2) * 3;
-    ctx.beginPath();
-    const y = seededUnit(index + 9) * canvas.height;
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(130, y - 30, 260, y + 34, canvas.width, y - 6);
-    ctx.stroke();
-  }
-
-  for (let index = 0; index < 34; index += 1) {
-    const x = seededUnit(index + 1801) * canvas.width;
-    const y = seededUnit(index + 1803) * canvas.height;
-    const radius = 14 + seededUnit(index + 1805) * 46;
-    const flare = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    flare.addColorStop(0, "rgb(255 255 255 / 0.42)");
-    flare.addColorStop(0.4, "rgb(251 146 60 / 0.28)");
-    flare.addColorStop(1, "rgb(239 68 68 / 0)");
-    ctx.fillStyle = flare;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  return createTextureFromCanvas(THREE, canvas);
+  return loadPlanetTexture(THREE, "sun");
 }
 
 function createMoonBumpTexture(THREE) {
@@ -6159,86 +6009,11 @@ function createMarsBumpTexture(THREE) {
 }
 
 function createRockyPlanetTexture(THREE, kind) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 768;
-  canvas.height = 384;
-  const ctx = canvas.getContext("2d");
-  const palettes = {
-    mercury: ["#5b5f66", "#a3a3a3", "#3f3f46", "#d4d4d8"],
-    venus: ["#8a5f18", "#fbbf24", "#fef3c7", "#b45309"]
-  };
-  const [dark, mid, light, accent] = palettes[kind] || palettes.mercury;
-  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  gradient.addColorStop(0, light);
-  gradient.addColorStop(0.46, mid);
-  gradient.addColorStop(1, dark);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  for (let index = 0; index < 90; index += 1) {
-    ctx.fillStyle = index % 3 === 0 ? `${accent}66` : "rgb(15 23 42 / 0.14)";
-    ctx.beginPath();
-    ctx.ellipse(
-      seededUnit(index + 2101) * canvas.width,
-      seededUnit(index + 2103) * canvas.height,
-      8 + seededUnit(index + 2105) * 42,
-      3 + seededUnit(index + 2107) * 15,
-      seededUnit(index + 2109) * Math.PI,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-  }
-
-  return createTextureFromCanvas(THREE, canvas);
+  return loadPlanetTexture(THREE, kind === "venus" ? "venus_atmosphere" : kind);
 }
 
 function createGasGiantTexture(THREE, kind) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  const palettes = {
-    jupiter: ["#7c4a22", "#d6a35d", "#f8ddb0", "#b45309", "#f97316"],
-    saturn: ["#a16207", "#e6c36a", "#fff1c2", "#c0842f", "#facc15"],
-    uranus: ["#155e75", "#7dd3fc", "#ccfbf1", "#38bdf8", "#bae6fd"],
-    neptune: ["#172554", "#3b82f6", "#bfdbfe", "#1d4ed8", "#60a5fa"]
-  };
-  const colors = palettes[kind] || palettes.jupiter;
-
-  for (let band = 0; band < 36; band += 1) {
-    const y = (band / 36) * canvas.height;
-    const h = canvas.height / 34 + seededUnit(band + 2201) * 8;
-    ctx.fillStyle = colors[band % colors.length];
-    ctx.globalAlpha = 0.72 + seededUnit(band + 2203) * 0.2;
-    ctx.fillRect(0, y, canvas.width, h);
-  }
-  ctx.globalAlpha = 1;
-
-  for (let index = 0; index < 120; index += 1) {
-    const y = seededUnit(index + 2301) * canvas.height;
-    ctx.strokeStyle = `rgb(255 255 255 / ${0.05 + seededUnit(index + 2303) * 0.13})`;
-    ctx.lineWidth = 1 + seededUnit(index + 2305) * 3;
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.bezierCurveTo(canvas.width * 0.28, y + (seededUnit(index + 2307) - 0.5) * 42, canvas.width * 0.72, y + (seededUnit(index + 2309) - 0.5) * 42, canvas.width, y + (seededUnit(index + 2311) - 0.5) * 24);
-    ctx.stroke();
-  }
-
-  if (kind === "jupiter") {
-    const spotX = canvas.width * 0.68;
-    const spotY = canvas.height * 0.56;
-    const spot = ctx.createRadialGradient(spotX, spotY, 0, spotX, spotY, 54);
-    spot.addColorStop(0, "rgb(248 113 113 / 0.72)");
-    spot.addColorStop(0.54, "rgb(154 52 18 / 0.54)");
-    spot.addColorStop(1, "rgb(154 52 18 / 0)");
-    ctx.fillStyle = spot;
-    ctx.beginPath();
-    ctx.ellipse(spotX, spotY, 76, 34, -0.08, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  return createTextureFromCanvas(THREE, canvas);
+  return loadPlanetTexture(THREE, kind);
 }
 
 function createBodyLabel(THREE, text, x, y, z, options = {}) {
