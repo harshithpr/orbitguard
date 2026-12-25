@@ -7797,6 +7797,10 @@ function populateOwners() {
 }
 
 function setActiveMode(mode, navigate = true) {
+  const entryMode = document.body.dataset.entryMode;
+  for (const context of document.querySelectorAll(".tool-context")) {
+    context.hidden = Boolean(entryMode && mode !== entryMode);
+  }
   if (navigate && location.hash !== "#" + mode) history.pushState(null, "", "#" + mode);
   window.scrollTo({ top: 0, behavior: "instant" });
   state.mode = mode;
@@ -7907,7 +7911,7 @@ function wireModeTabs() {
 
   const followLocation = () => {
     const target = [...elements.modeTabs].find(item => item.hash === location.hash);
-    const mode = target ? target.hash.slice(1) : "home";
+    const mode = target ? target.hash.slice(1) : (document.body.dataset.entryMode || "home");
     if (mode !== state.mode) setActiveMode(mode, false);
   };
   window.addEventListener("hashchange", followLocation);

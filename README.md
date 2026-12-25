@@ -41,6 +41,17 @@ OrbitGuard is not an operational collision-avoidance product. It is a transparen
 
 ## Key Features
 
+### Tools and learning
+
+- [Orbit dashboard](https://orbitguard.vercel.app/orbit-dashboard): catalog filters and educational 3D visualization.
+- [Mission Design Studio](https://orbitguard.vercel.app/mission-design-studio): template-based tradeoff comparisons.
+- [Launch impact simulator](https://orbitguard.vercel.app/launch-impact-simulator): scenario analysis, not a validated flight trajectory.
+- [Guides](https://orbitguard.vercel.app/guides/): ten concise explanations and exercises, including orbit regions, conjunction assessment and end-of-life assumptions.
+
+Tool URLs open the existing app directly. Each has readable introductory context, its own metadata and a canonical URL. Legacy hash bookmarks still work. Articles are static HTML with no extra client libraries.
+
+### Interactive workspace
+
 - **Spacecraft Spotlight** with the ISS, Hubble, Landsat 8, Tiangong and NOAA 20. The orbital paths are illustrative. Altitude, inclination and orbital period come from the dated CelesTrak snapshot.
 - **Catalog shortcuts** that open filtered dashboard views. The small charts group objects still in the catalog by launch year, not past annual totals.
 - **Autonomous Mission Design Studio** for generating satellite mission architectures, comparing tradeoffs, previewing orbit designs, saving scenarios, and exporting reports.

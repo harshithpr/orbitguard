@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { tools, renderToolPage } from "./scripts/tool-pages.mjs";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -309,6 +310,19 @@ const server = createServer(async (req, res) => {
       return;
     }
 
+    const pathname = new URL(req.url, "http://localhost").pathname;
+    const alias = ["/satellite-simulator", "/space-debris-visualization"].includes(pathname);
+    if (alias) {
+      res.writeHead(308, { Location: "/orbit-dashboard" });
+      res.end();
+      return;
+    }
+    const tool = tools.find(item => pathname === "/" + item.slug);
+    if (tool) {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+      res.end(renderToolPage(await readFile(join(root, "index.html"), "utf8"), tool));
+      return;
+    }
     const filePath = safePath(req.url || "/");
 
     if (!filePath) {
@@ -328,8 +342,8 @@ const server = createServer(async (req, res) => {
     });
     res.end(body);
   } catch (error) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-    res.end("Not found");
+    res.writeHead(404, { "Content-Type": "text/html; charset=utf-8" });
+    res.end(await readFile(join(root, "404.html"), "utf8").catch(() => "Not found"));
   }
 });
 

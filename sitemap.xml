@@ -1,11 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://orbitguard.vercel.app/</loc>
-    <lastmod>2026-12-23</lastmod>
-  </url>
-  <url><loc>https://orbitguard.vercel.app/guides/satellite-mission-design.html</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://orbitguard.vercel.app/guides/orbital-debris-risk.html</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://orbitguard.vercel.app/guides/launch-impact-simulation.html</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://orbitguard.vercel.app/guides/space-sustainability.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/orbit-dashboard</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/mission-design-studio</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/launch-impact-simulator</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/satellite-mission-design.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/orbital-debris-risk.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/launch-impact-simulation.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/space-sustainability.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/how-many-satellites.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/kessler-syndrome.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/collision-avoidance.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/leo-meo-geo.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/satellite-end-of-life.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://orbitguard.vercel.app/guides/space-debris-reentry.html</loc><lastmod>2026-12-25</lastmod></url>
 </urlset>

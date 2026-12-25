@@ -64,4 +64,13 @@ body:not(.home-active) main {
   .mode-panel:not(.home-mode) .command-hero h2 { font-size:1.5rem; }
   .about-hero-copy h2 { font-size:2.25rem; }
 }
+/* Direct-entry tools retain readable context before app initialization. */
+.tool-context { max-width: 72rem; margin: 0 auto; padding: 1.5rem 0; }
+.tool-context[hidden] { display: none; }
+.tool-heading h1 { font-size: 1.8rem; line-height: 1.2; margin: .6rem 0; }
+.tool-context p { max-width: 72ch; line-height: 1.65; }
+body[data-entry-mode] .mode-panel h1 { font-size: 1.65rem; line-height: 1.25; margin: .4rem 0; }
+.tool-context a { color: var(--accent, #74caff); }
+.tool-reading { border-top: 1px solid var(--border); }
+.tool-reading h2 { font-size: 1.2rem; margin-top: 1.5rem; }
 

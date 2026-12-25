@@ -259,3 +259,13 @@ Expected:
 - Dashboard, simulator, replay, studio, and traffic animation loops pause when the browser tab is hidden
 - Desktop, tablet, and phone widths keep text readable without giant controls or overlapping panels
 - Browser console shows no new errors after navigating through all modes
+
+## Direct tool pages and guides
+
+Run `npm run check` and `npm run test:pages`. The latter builds the site and checks generated tool metadata, JSON-LD syntax, canonical URLs, sitemap coverage, the 404 document and preservation of Google's verification file.
+
+Browser checks completed for this update at 1366px and 390px: direct tool entry, studio-to-simulator transfer, no horizontal overflow, and stable studio canvas dimensions. All 15 sitemap pages have readable headings with JavaScript disabled. The local unknown-page response returns HTTP 404. No browser page errors appeared during these checks. This is not a full performance benchmark or a guarantee of indexing.
+
+After publishing, check `/orbit-dashboard`, `/mission-design-studio`, `/launch-impact-simulator`, `/guides/`, `/sitemap.xml` and a nonexistent URL. The two descriptive aliases redirect to the dashboard rather than duplicating it. Existing `/#studio` and other hash bookmarks remain supported.
+
+In Search Console, keep the existing sitemap submission, inspect the new canonical tool URLs and request indexing when quota permits. Do not change sitemap dates on every build unless content actually changes. Ranking and indexing are Google's decisions, not testable build guarantees.

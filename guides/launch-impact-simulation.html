@@ -14,6 +14,7 @@
   <meta property="og:image:alt" content="OrbitGuard logo surrounded by blue orbital paths">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/public/logo.svg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Launch impact simulation","description":"Estimate how a launch changes an altitude band. Test the effect of an upper stage separately from the payloads.","mainEntityOfPage":"https://orbitguard.vercel.app/guides/launch-impact-simulation.html","author":{"@type":"Organization","name":"OrbitGuard"},"dateModified":"2026-12-25"}</script>
   <link rel="stylesheet" href="guide.css">
 </head>
 <body>
@@ -21,7 +22,7 @@
   <main>
     <h1>Launch impact simulation</h1>
     <p>Estimate how a launch changes an altitude band. Test the effect of an upper stage separately from the payloads.</p>
-    <a class="action" href="/#simulator">Open Launch Simulator</a>
+    <a class="action" href="/launch-impact-simulator">Open Launch Simulator</a>
     <h2>Build a baseline</h2>
     <p>Set a mission of 24 satellites at 550 km. Start with zero fragments and no upper stage left in orbit. Record the band population before launch and the number of objects added. Keep the same catalog snapshot for the next run.</p>
     <h2>Change one decision</h2>
@@ -31,6 +32,7 @@
     <p class="source">OrbitGuard uses a dated <a href="https://celestrak.org/satcat/">CelesTrak SATCAT</a> snapshot for catalog counts. Mission scenarios and scores are educational estimates.</p>
   </main>
   <nav aria-label="Related guides">
+    <a href="/guides/">All guides</a>
     <a href="/guides/satellite-mission-design.html">Satellite mission design</a>
     <a href="/guides/orbital-debris-risk.html">Orbital debris risk</a>
     <a href="/guides/space-sustainability.html">Space sustainability</a>

@@ -12,3 +12,8 @@ a:hover {color:white}
 .action:hover {background:#bce5ff;color:#041222}
 nav {border-top:1px solid #24354b;border-bottom:0;font-size:.95rem}
 .source {font-size:.95rem;color:#abbdd5}
+.guide-directory { list-style: none; padding: 0; }
+.guide-directory li { border-top: 1px solid #24354b; padding: .5rem 0; }
+.guide-directory h2 { margin-top: 1rem; }
+.guide-directory p { margin-top: .4rem; }
+a:focus-visible { outline: 2px solid #74caff; outline-offset: 4px; }

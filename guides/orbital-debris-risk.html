@@ -14,6 +14,7 @@
   <meta property="og:image:alt" content="OrbitGuard logo surrounded by blue orbital paths">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/public/logo.svg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Orbital debris risk","description":"What does a crowded orbit mean? Separate debris counts from collision probability using a catalog snapshot.","mainEntityOfPage":"https://orbitguard.vercel.app/guides/orbital-debris-risk.html","author":{"@type":"Organization","name":"OrbitGuard"},"dateModified":"2026-12-25"}</script>
   <link rel="stylesheet" href="guide.css">
 </head>
 <body>
@@ -21,7 +22,7 @@
   <main>
     <h1>Orbital debris risk</h1>
     <p>What does a crowded orbit mean? Separate debris counts from collision probability using a catalog snapshot.</p>
-    <a class="action" href="/#dashboard">Open Orbit Dashboard</a>
+    <a class="action" href="/orbit-dashboard">Open Orbit Dashboard</a>
     <h2>Count the right objects</h2>
     <p>Start with all objects in low Earth orbit. Note the snapshot date, then filter to debris. Repeat with rocket bodies. A spent stage and a fragment both matter to an operator, but the catalog puts them in different categories. Filtering only debris misses the stages.</p>
     <h2>Look at both counts and shares</h2>
@@ -31,6 +32,7 @@
     <p class="source">OrbitGuard uses a dated <a href="https://celestrak.org/satcat/">CelesTrak SATCAT</a> snapshot for catalog counts. Mission scenarios and scores are educational estimates.</p>
   </main>
   <nav aria-label="Related guides">
+    <a href="/guides/">All guides</a>
     <a href="/guides/satellite-mission-design.html">Satellite mission design</a>
     <a href="/guides/launch-impact-simulation.html">Launch impact simulation</a>
     <a href="/guides/space-sustainability.html">Space sustainability</a>

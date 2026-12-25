@@ -1,12 +1,18 @@
 {
+  "redirects": [
+    { "source": "/satellite-simulator", "destination": "/orbit-dashboard", "permanent": true },
+    { "source": "/space-debris-visualization", "destination": "/orbit-dashboard", "permanent": true },
+    { "source": "/orbit-dashboard.html", "destination": "/orbit-dashboard", "permanent": true },
+    { "source": "/mission-design-studio.html", "destination": "/mission-design-studio", "permanent": true },
+    { "source": "/launch-impact-simulator.html", "destination": "/launch-impact-simulator", "permanent": true }
+  ],
   "rewrites": [
+    { "source": "/orbit-dashboard", "destination": "/orbit-dashboard.html" },
+    { "source": "/mission-design-studio", "destination": "/mission-design-studio.html" },
+    { "source": "/launch-impact-simulator", "destination": "/launch-impact-simulator.html" },
     {
       "source": "/api/v1/:path*",
       "destination": "/api/v1/[...path].js"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
     }
   ]
 }
