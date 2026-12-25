@@ -5320,7 +5320,7 @@ function animateOrbitScene(now) {
     if (state.three.environmentGroup) {
       state.three.environmentGroup.traverse((child) => {
         if (child.userData?.rotateSpeed) {
-          child.rotation.y += child.userData.rotateSpeed;
+          child.rotation.y += child.userData.rotateSpeed * tick;
         }
       });
     }
@@ -5328,7 +5328,7 @@ function animateOrbitScene(now) {
     if (state.three.orbitTrailGroup) {
       state.three.orbitTrailGroup.traverse((child) => {
         if (child.userData?.rotateSpeed) {
-          child.rotation.y += child.userData.rotateSpeed;
+          child.rotation.y += child.userData.rotateSpeed * tick;
         }
       });
     }
@@ -6973,7 +6973,7 @@ function createLaunchIssReference(THREE) {
   const group = new THREE.Group();
   const iss = createIssReferenceModel(THREE);
   iss.scale.setScalar(2.15);
-  const label = createBodyLabel(THREE, "ISS at ~420 km", 0, 0.24, 0);
+  const label = createBodyLabel(THREE, "ISS reference / not to scale", 0, 0.3, 0);
   label.scale.set(0.9, 0.26, 1);
   const orbit = new THREE.Mesh(
     new THREE.TorusGeometry(0.42, 0.003, 8, 80),
@@ -7048,7 +7048,7 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
 
   if (viz.skyShell) {
     viz.skyShell.material.opacity = lerp(0.92, 0.12, atmosphereExit);
-    viz.skyShell.rotation.y += state.display.reduceMotion ? 0 : 0.0003;
+    viz.skyShell.rotation.y = clampedTime * 0.018;
   }
 
   if (viz.starField?.material) {
@@ -7082,17 +7082,17 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
   viz.earth.material.opacity = earthOpacity;
   if (viz.earthClouds) {
     viz.earthClouds.material.opacity = earthOpacity * 0.5;
-    viz.earthClouds.rotation.y += state.display.reduceMotion ? 0 : 0.0009 + orbital * 0.0008;
+    viz.earthClouds.rotation.y = clampedTime * 0.054 + orbital * 0.3;
   }
   viz.atmosphere.material.opacity = earthOpacity * 0.19;
-  viz.earth.rotation.y += state.display.reduceMotion ? 0 : 0.0006 + orbital * 0.001;
+  viz.earth.rotation.y = clampedTime * 0.036 + orbital * 0.25;
   viz.orbitRing.material.opacity = clamp((clampedTime - 24) / 3, 0, 1) * 0.85;
 
   if (viz.issReference) {
     const issProgress = clamp((clampedTime - 24) / 4, 0, 1);
     viz.issReference.visible = issProgress > 0;
     setObjectOpacity(viz.issReference, issProgress);
-    viz.issReference.rotation.y += state.display.reduceMotion ? 0 : 0.004;
+    viz.issReference.rotation.y = 0.5 + Math.max(0, clampedTime - 22) * 0.08;
   }
 
   const plumeIntensity = launchPlumeIntensity(clampedTime);
@@ -7178,7 +7178,7 @@ function updateLaunchSatellites(time, spreadProgress) {
 
     satellite.visible = isVisible;
     satellite.position.set(-1.72 + Math.cos(angle) * radius, 0.75 + Math.sin(angle) * radius * 0.38, -1.2 + Math.sin(angle) * radius * 0.11);
-    satellite.rotation.y += state.display.reduceMotion ? 0 : 0.018 + index * 0.0007;
+    satellite.rotation.y = time * (0.45 + index * 0.018);
     satellite.rotation.z = angle + Math.PI / 2;
     satellite.scale.setScalar(lerp(0.5, 1.72, localDeploy || spreadProgress));
   }
@@ -7256,6 +7256,10 @@ function animateLaunchSequence(now = performance.now()) {
   }
 
   const deltaSeconds = Math.min(0.05, (now - (viz.lastFrame || now)) / 1000);
+  if (deltaSeconds < 1 / 60 - .001) {
+    viz.animationId = requestAnimationFrame(animateLaunchSequence);
+    return;
+  }
   viz.lastFrame = now;
 
   if (viz.playing) {
@@ -7649,36 +7653,49 @@ function createSatelliteModel(THREE, object) {
 
 function createIssReferenceModel(THREE) {
   const group = new THREE.Group();
-  const trussMaterial = new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.28, metalness: 0.72 });
-  const moduleMaterial = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.34, metalness: 0.55 });
-  const panelMaterial = new THREE.MeshStandardMaterial({
-    color: 0x2563eb,
-    emissive: 0x1e3a8a,
-    emissiveIntensity: 0.26,
-    roughness: 0.35,
-    metalness: 0.22
-  });
-  const centralTruss = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.01, 0.012), trussMaterial);
-  const moduleA = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.11, 18), moduleMaterial);
-  moduleA.rotation.z = Math.PI / 2;
-  const moduleB = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.08, 18), moduleMaterial);
-  moduleB.position.set(0.02, 0.032, 0);
-  moduleB.rotation.z = Math.PI / 2;
-  const node = new THREE.Mesh(new THREE.SphereGeometry(0.021, 16, 10), trussMaterial);
-  const leftArray = createSolarPanelGroup(THREE, 0.18, 0.05, 0x1d4ed8);
-  const rightArray = createSolarPanelGroup(THREE, 0.18, 0.05, 0x1d4ed8);
-  leftArray.position.x = -0.16;
-  rightArray.position.x = 0.16;
-  leftArray.rotation.z = 0.08;
-  rightArray.rotation.z = -0.08;
-
-  for (let index = -1; index <= 1; index += 1) {
-    const radiator = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.003, 0.018), panelMaterial);
-    radiator.position.set(index * 0.055, -0.026, 0.025);
-    group.add(radiator);
+  const metal = new THREE.MeshStandardMaterial({ color: 0xcbd5df, roughness: .5, metalness: .35 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xf0eee6, roughness: .65 });
+  const solar = new THREE.MeshStandardMaterial({ color: 0x70502a, roughness: .55, metalness: .2 });
+  const box = (x,y,z,w,h,d,material) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), material);
+    mesh.position.set(x,y,z);
+    group.add(mesh);
+    return mesh;
+  };
+  // Lightweight reference silhouette, not a flight-accurate station model.
+  box(0,0,0,.43,.009,.014,metal);
+  const wing = new THREE.BoxGeometry(.04,.002,.105);
+  const cells = [];
+  for (const x of [-.185,-.125,.125,.185]) {
+    for (const side of [-1,1]) {
+      const panel = new THREE.Mesh(wing,solar);
+      panel.position.set(x,0,side*.073);
+      group.add(panel);
+      for(let row=0;row<10;row++) {
+        const z=side*.073-.0525+row*.0105;
+        cells.push(x-.02,.0015,z,x+.02,.0015,z);
+      }
+    }
   }
-
-  group.add(centralTruss, moduleA, moduleB, node, leftArray, rightArray);
+  const cellGeometry = new THREE.BufferGeometry();
+  cellGeometry.setAttribute("position",new THREE.Float32BufferAttribute(cells,3));
+  group.add(new THREE.LineSegments(cellGeometry,new THREE.LineBasicMaterial({color:0xb69c62})));
+  for(const z of [-.064,-.025,.014,.053]) {
+    const module = new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.035,12),white);
+    module.rotation.x=Math.PI/2;
+    module.position.set(0,-.017,z);
+    group.add(module);
+  }
+  box(-.031,-.017,.025,.047,.018,.02,white);
+  box(.031,-.017,.04,.047,.018,.02,white);
+  for(const x of [-.07,.07]) box(x,-.012,-.035,.038,.002,.064,white);
+  const cupola = new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),
+    new THREE.MeshStandardMaterial({color:0x263f55,metalness:.4,roughness:.3}));
+  cupola.position.set(0,-.03,.012);
+  group.add(cupola);
+  const arm=box(.042,.008,.015,.065,.003,.003,metal);
+  arm.rotation.y=-.7;
+  group.rotation.x=.25;
   return group;
 }
 
