@@ -3904,10 +3904,23 @@ function drawDigitalTwinEarth(context, centerX, centerY, radius, time = 0) {
   const globe = document.getElementById("homeEarth");
   if (globe.naturalWidth && globe.complete) {
     context.save();
+    context.strokeStyle = "rgba(115, 202, 255, 0.32)";
+    context.lineWidth = 2;
+    context.beginPath();
+    context.arc(centerX, centerY, radius + 1, 0, Math.PI * 2);
+    context.stroke();
+    context.restore();
+    context.save();
     context.beginPath();
     context.arc(centerX, centerY, radius, 0, 2 * Math.PI);
     context.clip();
     context.drawImage(globe, 276, 30, 960, 960, centerX - radius, centerY - radius, radius * 2, radius * 2);
+    const shade = context.createLinearGradient(centerX - radius, centerY - radius, centerX + radius, centerY + radius);
+    shade.addColorStop(0, "rgba(2, 8, 18, 0)");
+    shade.addColorStop(0.55, "rgba(2, 8, 18, 0.04)");
+    shade.addColorStop(1, "rgba(2, 8, 18, 0.58)");
+    context.fillStyle = shade;
+    context.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
     context.restore();
     return;
   }
@@ -3962,13 +3975,13 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
   context.fillStyle = "#020617";
   context.fillRect(0, 0, width, height);
 
-  for (let index = 0; index < 110; index += 1) {
+  for (let index = 0; index < 64; index += 1) {
     const x = seededUnit(index + 801) * width;
     const y = seededUnit(index + 901) * height;
-    const alpha = 0.18 + seededUnit(index + 1001) * 0.5;
+    const alpha = 0.12 + seededUnit(index + 1001) * 0.28;
     context.fillStyle = `rgb(226 242 255 / ${alpha})`;
     context.beginPath();
-    context.arc(x, y, 0.55 + seededUnit(index + 1101) * 1.2, 0, Math.PI * 2);
+    context.arc(x, y, 0.45 + seededUnit(index + 1101) * 0.65, 0, Math.PI * 2);
     context.fill();
   }
 
@@ -3981,7 +3994,7 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
   context.save();
   context.globalCompositeOperation = "lighter";
   context.strokeStyle = hexToRgba(heatColor, 0.16 + progress.deployProgress * 0.32);
-  context.lineWidth = 8 + progress.deployProgress * 9;
+  context.lineWidth = 2 + progress.deployProgress * 2;
   context.beginPath();
   context.ellipse(centerX, centerY, targetRadius, targetRadius * 0.36, -0.32, 0, Math.PI * 2);
   context.stroke();
@@ -3996,6 +4009,13 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
   }
 
   drawDigitalTwinEarth(context, centerX, centerY, earthRadius, now);
+
+  // Near-side orbit arcs pass in front of Earth; far-side arcs remain behind it.
+  context.strokeStyle = hexToRgba(heatColor, 0.65);
+  context.lineWidth = 1.5;
+  context.beginPath();
+  context.ellipse(centerX, centerY, targetRadius, targetRadius * 0.36, -0.32, 0, Math.PI);
+  context.stroke();
 
   if (scenario.phaseType === "launch") {
     const ascent = easeInOut(clamp((progress.time - 8) / 35, 0, 1));
@@ -4067,11 +4087,12 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
     const radius = targetRadius + (seededUnit(index + 1301) - 0.5) * 26;
     const x = Math.cos(angle) * radius;
     const y = Math.sin(angle) * radius * 0.36;
+    if (Math.sin(angle) < 0 && x * x + y * y < earthRadius * earthRadius) continue;
     context.fillStyle = isDebris ? debrisColor : index < visiblePayloads ? payloadColor : rocketColor;
     context.shadowColor = context.fillStyle;
-    context.shadowBlur = isDebris ? 10 : 8;
+    context.shadowBlur = 0;
     context.beginPath();
-    context.arc(x, y, isDebris ? 2.1 : 2.8, 0, Math.PI * 2);
+    context.arc(x, y, isDebris ? 1.8 : 2.5, 0, Math.PI * 2);
     context.fill();
     context.shadowBlur = 0;
   }
@@ -4079,7 +4100,7 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
   context.restore();
   context.fillStyle = "rgb(203 213 225 / 0.82)";
   context.font = "600 12px Space Grotesk, sans-serif";
-  context.fillText(`${scenario.band} km risk shell`, centerX - targetRadius * 0.72, centerY - targetRadius * 0.42 - 10);
+  context.fillText(`${scenario.band} km / simulated risk shell`, 18, 28, width - 36);
 }
 
 function renderMissionReplay({ drawCanvas = true } = {}) {
@@ -4443,14 +4464,22 @@ function drawTrafficMap(alerts = buildTrafficAlerts(), shells = buildTrafficHeal
   const centerX = width * 0.5;
   const centerY = height * 0.52;
   const earthRadius = Math.min(width, height) * 0.15;
-  drawDigitalTwinEarth(context, centerX, centerY, earthRadius, now);
-
   shells.forEach((shell, index) => {
     const radius = earthRadius + (index + 1) * Math.min(width, height) * 0.052;
     context.strokeStyle = hexToRgba(shell.color, 0.22 + (100 - shell.health) / 360);
-    context.lineWidth = shell.health < 45 ? 4 : 1.4;
+    context.lineWidth = shell.health < 45 ? 2 : 1;
     context.beginPath();
     context.ellipse(centerX, centerY, radius, radius * 0.34, -0.24, 0, Math.PI * 2);
+    context.stroke();
+  });
+
+  drawDigitalTwinEarth(context, centerX, centerY, earthRadius, now);
+  shells.forEach((shell, index) => {
+    const radius = earthRadius + (index + 1) * Math.min(width, height) * 0.052;
+    context.strokeStyle = hexToRgba(shell.color, 0.45);
+    context.lineWidth = 1;
+    context.beginPath();
+    context.ellipse(centerX, centerY, radius, radius * 0.34, -0.24, 0, Math.PI);
     context.stroke();
   });
 
@@ -4465,6 +4494,7 @@ function drawTrafficMap(alerts = buildTrafficAlerts(), shells = buildTrafficHeal
     const angle = seededUnit((object.norad || index) + 63) * Math.PI * 2 + now * 0.00005 * (1 + seededUnit(index + 12));
     const x = centerX + Math.cos(angle) * radius;
     const y = centerY + Math.sin(angle) * radius * 0.34;
+    if (Math.sin(angle) < 0 && (x - centerX) ** 2 + (y - centerY) ** 2 < earthRadius ** 2) continue;
     context.fillStyle = getObjectColor(object);
     context.globalAlpha = object.riskScore > 70 ? 0.9 : 0.55;
     context.beginPath();
@@ -4481,6 +4511,7 @@ function drawTrafficMap(alerts = buildTrafficAlerts(), shells = buildTrafficHeal
     const ay = centerY + Math.sin(angleA) * radius * 0.34;
     const bx = centerX + Math.cos(angleB) * radius;
     const by = centerY + Math.sin(angleB) * radius * 0.34;
+    if (Math.sin(angleA) < 0 && (ax - centerX) ** 2 + (ay - centerY) ** 2 < earthRadius ** 2) continue;
     const color = severityColor(alert.severity);
     context.strokeStyle = hexToRgba(color, 0.72);
     context.lineWidth = alert.severity === "Critical" ? 2.6 : 1.7;
@@ -6362,12 +6393,14 @@ async function initLaunchSequence() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     camera.position.set(0, 0.8, 8.3);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     camera.lookAt(0, 0, 0);
 
     scene.add(root);
-    scene.add(new THREE.AmbientLight(0xb8d4ff, 1.2));
+    scene.add(new THREE.AmbientLight(0xb8d4ff, 0.75));
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+    const keyLight = new THREE.DirectionalLight(0xfff4e5, 2.1);
     keyLight.position.set(3.5, 4.2, 4.5);
     scene.add(keyLight);
 
@@ -6392,7 +6425,7 @@ async function initLaunchSequence() {
     const earthTexture = createEarthTexture(THREE);
     const earthCloudTexture = createCloudTexture(THREE);
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(5.6, 128, 128),
+      new THREE.SphereGeometry(5.6, 64, 48),
       new THREE.MeshStandardMaterial({
         map: earthTexture,
         roughness: 0.74,
@@ -6405,7 +6438,7 @@ async function initLaunchSequence() {
     root.add(earth);
 
     const earthClouds = new THREE.Mesh(
-      new THREE.SphereGeometry(5.68, 128, 128),
+      new THREE.SphereGeometry(5.68, 64, 48),
       new THREE.MeshBasicMaterial({
         map: earthCloudTexture,
         transparent: true,
@@ -6417,7 +6450,7 @@ async function initLaunchSequence() {
     root.add(earthClouds);
 
     const atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(5.85, 96, 96),
+      new THREE.SphereGeometry(5.73, 48, 32),
       new THREE.MeshBasicMaterial({
         color: hexToNumber(readCssVar("--accent", "#60a5fa")),
         transparent: true,
@@ -6660,7 +6693,7 @@ function resetLaunchParticle(index, positions, velocities, life, colors, baseY, 
 }
 
 function createLaunchStarField(THREE) {
-  const count = 1100;
+  const count = 320;
   const positions = new Float32Array(count * 3);
 
   for (let index = 0; index < count; index += 1) {
@@ -6675,7 +6708,7 @@ function createLaunchStarField(THREE) {
     geometry,
     new THREE.PointsMaterial({
       color: 0xf8fafc,
-      size: 0.019,
+      size: 0.012,
       transparent: true,
       opacity: 0.16,
       depthWrite: false
@@ -6686,17 +6719,16 @@ function createLaunchStarField(THREE) {
 function createLaunchOrbitRing(THREE) {
   const points = [];
   const radius = 3.35;
-  const segments = 256;
+  const segments = 96;
 
   for (let index = 0; index < segments; index += 1) {
     const angle = (index / segments) * Math.PI * 2;
-    points.push(new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius * 0.38));
+    points.push(new THREE.Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius * 0.38, Math.sin(angle) * radius * 0.11));
   }
 
-  const curve = new THREE.CatmullRomCurve3(points, true);
-  const ring = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, segments, 0.012, 8, true),
-    new THREE.MeshBasicMaterial({
+  const ring = new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(points),
+    new THREE.LineBasicMaterial({
       color: hexToNumber(readCssVar("--simulated-color", "#a78bfa")),
       transparent: true,
       opacity: 0,
@@ -6748,8 +6780,8 @@ function createLaunchIssReference(THREE) {
   const group = new THREE.Group();
   const iss = createIssReferenceModel(THREE);
   iss.scale.setScalar(2.15);
-  const label = createBodyLabel(THREE, "ISS reference / not to scale", 0, 0.3, 0);
-  label.scale.set(0.9, 0.26, 1);
+  const label = createBodyLabel(THREE, "ISS / not to scale", 0, 0.4, 0);
+  label.scale.set(1.35, 0.24, 1);
   const orbit = new THREE.Mesh(
     new THREE.TorusGeometry(0.42, 0.003, 8, 80),
     new THREE.MeshBasicMaterial({
@@ -6857,10 +6889,10 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
   viz.earth.material.opacity = earthOpacity;
   if (viz.earthClouds) {
     viz.earthClouds.material.opacity = earthOpacity * 0.5;
-    viz.earthClouds.rotation.y = clampedTime * 0.054 + orbital * 0.3;
+    viz.earthClouds.rotation.y = clampedTime * 0.017 + orbital * 0.3;
   }
-  viz.atmosphere.material.opacity = earthOpacity * 0.19;
-  viz.earth.rotation.y = clampedTime * 0.036 + orbital * 0.25;
+  viz.atmosphere.material.opacity = earthOpacity * 0.07;
+  viz.earth.rotation.y = clampedTime * 0.012 + orbital * 0.25;
   viz.orbitRing.material.opacity = clamp((clampedTime - 24) / 3, 0, 1) * 0.85;
 
   if (viz.issReference) {
@@ -6955,7 +6987,7 @@ function updateLaunchSatellites(time, spreadProgress) {
     satellite.position.set(-1.72 + Math.cos(angle) * radius, 0.75 + Math.sin(angle) * radius * 0.38, -1.2 + Math.sin(angle) * radius * 0.11);
     satellite.rotation.y = time * (0.45 + index * 0.018);
     satellite.rotation.z = angle + Math.PI / 2;
-    satellite.scale.setScalar(lerp(0.5, 1.72, localDeploy || spreadProgress));
+    satellite.scale.setScalar(lerp(0.38, 0.8, localDeploy || spreadProgress));
   }
 }
 
