@@ -6,15 +6,15 @@
 
 <p align="center">
   <strong>Orbital Risk Intelligence Platform</strong><br>
-  Satellite tracking concepts, debris awareness, mission design, and space sustainability in one interactive web app.
+  Explore Earth orbit. Compare missions. Understand the debris they leave behind.
 </p>
 
 <p align="center">
-  <a href="https://orbitguard.space"><strong>Live Demo</strong></a>
+  <a href="https://orbitguard.space"><strong>Launch OrbitGuard at orbitguard.space</strong></a>
   · <a href="docs/API.md">API Docs</a>
   · <a href="docs/ROADMAP.md">Roadmap</a>
   · <a href="docs/TESTING.md">Testing</a>
-  · <a href="docs/GITHUB_VISIBILITY.md">Visibility Checklist</a>
+  · <a href="https://orbitguard.space/guides/">Learning Guides</a>
 </p>
 
 <p align="center">
@@ -37,7 +37,17 @@
 
 OrbitGuard is a space sustainability web app for exploring how satellite launches, debris, rocket bodies, altitude bands, and space weather affect the long-term safety of Earth orbit. It uses public orbital catalog data and educational simulation models to turn orbital risk into something visible, interactive, and easier to understand.
 
-OrbitGuard is not an operational collision-avoidance product. It is a transparent educational and portfolio-grade aerospace platform for learning about orbital congestion, launch impact, mission design, debris awareness, and responsible space operations.
+OrbitGuard is an independent educational project, not an operational collision-avoidance product. Catalog records come from public sources; mission scores, trajectories and conjunction scenarios are illustrative models, not flight-safety predictions.
+
+## Start Exploring
+
+| Your question | Open |
+| --- | --- |
+| What is in Earth orbit? | [Orbit Dashboard](https://orbitguard.space/orbit-dashboard) |
+| Which mission design fits my priorities? | [Mission Design Studio](https://orbitguard.space/mission-design-studio) |
+| What changes when I launch a constellation? | [Launch Simulator](https://orbitguard.space/launch-impact-simulator) |
+| How does a mission unfold? | [Mission Replay](https://orbitguard.space/#replay) |
+| What do these results mean? | [Guides and model limitations](https://orbitguard.space/guides/) |
 
 ## Key Features
 
@@ -48,7 +58,7 @@ OrbitGuard is not an operational collision-avoidance product. It is a transparen
 - [Launch impact simulator](https://orbitguard.space/launch-impact-simulator): scenario analysis, not a validated flight trajectory.
 - [Guides](https://orbitguard.space/guides/): ten concise explanations and exercises, including orbit regions, conjunction assessment and end-of-life assumptions.
 
-Tool URLs open the existing app directly. Each has readable introductory context, its own metadata and a canonical URL. Legacy hash bookmarks still work. Articles are static HTML with no extra client libraries.
+The public website is **[orbitguard.space](https://orbitguard.space/)**. Each tool opens directly, with supporting guides that explain its assumptions and limitations.
 
 ### Interactive workspace
 

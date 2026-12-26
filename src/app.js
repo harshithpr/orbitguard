@@ -4098,6 +4098,24 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
     const x = Math.cos(angle) * radius;
     const y = Math.sin(angle) * radius * 0.36;
     if (Math.sin(angle) < 0 && x * x + y * y < earthRadius * earthRadius) continue;
+    if (index < visiblePayloads) {
+      context.save();
+      context.translate(x, y);
+      context.rotate(angle * 0.3);
+      const size = width < 450 ? 0.7 : 1;
+      context.scale(size, size);
+      context.fillStyle = "#346b97";
+      context.fillRect(-8, -3, 5, 6);
+      context.fillRect(3, -3, 5, 6);
+      context.strokeStyle = "#80bad7";
+      context.lineWidth = 0.6;
+      context.strokeRect(-8, -3, 5, 6);
+      context.strokeRect(3, -3, 5, 6);
+      context.fillStyle = "#d9d6bf";
+      context.fillRect(-2, -2.5, 4, 5);
+      context.restore();
+      continue;
+    }
     context.fillStyle = isDebris ? debrisColor : index < visiblePayloads ? payloadColor : rocketColor;
     context.shadowColor = context.fillStyle;
     context.shadowBlur = 0;
@@ -6279,28 +6297,6 @@ function createLaunchSkyShell(THREE) {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  for (let index = 0; index < 220; index += 1) {
-    const x = seededUnit(index + 301) * canvas.width;
-    const y = seededUnit(index + 401) * canvas.height * 0.55;
-    const alpha = 0.08 + seededUnit(index + 501) * 0.32;
-    ctx.fillStyle = `rgb(255 255 255 / ${alpha})`;
-    ctx.beginPath();
-    ctx.arc(x, y, 0.7 + seededUnit(index + 601) * 1.7, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  for (let index = 0; index < 16; index += 1) {
-    const x = seededUnit(index + 701) * canvas.width;
-    const y = canvas.height * (0.58 + seededUnit(index + 711) * 0.26);
-    const width = 80 + seededUnit(index + 721) * 160;
-    const gradientCloud = ctx.createRadialGradient(x, y, 0, x, y, width);
-    gradientCloud.addColorStop(0, "rgb(255 255 255 / 0.18)");
-    gradientCloud.addColorStop(1, "rgb(255 255 255 / 0)");
-    ctx.fillStyle = gradientCloud;
-    ctx.beginPath();
-    ctx.ellipse(x, y, width, width * 0.14, seededUnit(index + 731) * Math.PI, 0, Math.PI * 2);
-    ctx.fill();
-  }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -6629,9 +6625,9 @@ function createLaunchRocket(THREE) {
   upperStage.position.y = 0.82;
   const upperStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.205, 0.205, 0.08, 36), black);
   upperStripe.position.y = 1.17;
-  const vacuumEngine = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.22, 28), metal);
+  const vacuumEngine = new THREE.Mesh(nozzle(0.14, 0.26), metal);
   vacuumEngine.position.y = 0.2;
-  vacuumEngine.rotation.x = Math.PI;
+  vacuumEngine.rotation.x = 0;
   const upperTankBand = new THREE.Mesh(new THREE.CylinderGeometry(0.203, 0.203, 0.014, 36), metal);
   upperTankBand.position.y = 0.58;
   const avionicsBox = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.08, 0.025), accent);
@@ -6640,13 +6636,16 @@ function createLaunchRocket(THREE) {
   stagePipe.position.set(0.205, 0.78, 0);
   stageTwo.add(upperStage, upperStripe, vacuumEngine, upperTankBand, avionicsBox, stagePipe);
 
-  const leftFairing = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.78, 36, 1, false, 0, Math.PI), fairing);
-  const rightFairing = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.78, 36, 1, false, Math.PI, Math.PI), fairing.clone());
+  const fairingProfile = [
+    new THREE.Vector2(0.28, -0.39), new THREE.Vector2(0.28, -0.12),
+    new THREE.Vector2(0.27, 0.04), new THREE.Vector2(0.23, 0.18),
+    new THREE.Vector2(0.16, 0.3), new THREE.Vector2(0.08, 0.39),
+    new THREE.Vector2(0, 0.43)
+  ];
+  const leftFairing = new THREE.Mesh(new THREE.LatheGeometry(fairingProfile, 24, 0, Math.PI), fairing);
+  const rightFairing = new THREE.Mesh(new THREE.LatheGeometry(fairingProfile, 24, Math.PI, Math.PI), fairing.clone());
   leftFairing.position.y = 1.74;
   rightFairing.position.y = 1.74;
-  const fairingSeam = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.72, 0.018), metal);
-  fairingSeam.position.set(0, 1.64, 0.282);
-  fairingGroup.add(fairingSeam);
   fairingGroup.add(leftFairing, rightFairing);
 
   rocket.add(stageOne, stageTwo, fairingGroup);
@@ -6661,7 +6660,17 @@ function createLaunchRocket(THREE) {
 }
 
 function createLaunchPlume(THREE) {
-  const count = 1700;
+  const count = 650;
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 32;
+  const ctx = sprite.getContext("2d");
+  const glow = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
+  glow.addColorStop(0, "rgba(255,255,255,1)");
+  glow.addColorStop(0.35, "rgba(255,255,255,.7)");
+  glow.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 32, 32);
+  const particleTexture = new THREE.CanvasTexture(sprite);
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
   const velocities = new Float32Array(count * 3);
@@ -6678,7 +6687,8 @@ function createLaunchPlume(THREE) {
   const plume = new THREE.Points(
     geometry,
     new THREE.PointsMaterial({
-      size: 0.055,
+      map: particleTexture,
+      size: 0.085,
       vertexColors: true,
       transparent: true,
       opacity: 0.9,
@@ -6872,7 +6882,7 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
   }
 
   if (viz.skyShell) {
-    viz.skyShell.material.opacity = lerp(0.92, 0.12, atmosphereExit);
+    viz.skyShell.material.opacity = lerp(0.92, 0, atmosphereExit);
     viz.skyShell.rotation.y = clampedTime * 0.018;
   }
 
