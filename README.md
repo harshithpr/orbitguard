@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://orbitguard.vercel.app"><strong>Live Demo</strong></a>
+  <a href="https://orbitguard.space"><strong>Live Demo</strong></a>
   · <a href="docs/API.md">API Docs</a>
   · <a href="docs/ROADMAP.md">Roadmap</a>
   · <a href="docs/TESTING.md">Testing</a>
@@ -18,8 +18,8 @@
 </p>
 
 <p align="center">
-  <a href="https://orbitguard.vercel.app">
-    <img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-orbitguard.vercel.app-38bdf8?style=for-the-badge">
+  <a href="https://orbitguard.space">
+    <img alt="Live Demo" src="https://img.shields.io/badge/Live%20Demo-orbitguard.space-38bdf8?style=for-the-badge">
   </a>
 </p>
 
@@ -43,10 +43,10 @@ OrbitGuard is not an operational collision-avoidance product. It is a transparen
 
 ### Tools and learning
 
-- [Orbit dashboard](https://orbitguard.vercel.app/orbit-dashboard): catalog filters and educational 3D visualization.
-- [Mission Design Studio](https://orbitguard.vercel.app/mission-design-studio): template-based tradeoff comparisons.
-- [Launch impact simulator](https://orbitguard.vercel.app/launch-impact-simulator): scenario analysis, not a validated flight trajectory.
-- [Guides](https://orbitguard.vercel.app/guides/): ten concise explanations and exercises, including orbit regions, conjunction assessment and end-of-life assumptions.
+- [Orbit dashboard](https://orbitguard.space/orbit-dashboard): catalog filters and educational 3D visualization.
+- [Mission Design Studio](https://orbitguard.space/mission-design-studio): template-based tradeoff comparisons.
+- [Launch impact simulator](https://orbitguard.space/launch-impact-simulator): scenario analysis, not a validated flight trajectory.
+- [Guides](https://orbitguard.space/guides/): ten concise explanations and exercises, including orbit regions, conjunction assessment and end-of-life assumptions.
 
 Tool URLs open the existing app directly. Each has readable introductory context, its own metadata and a canonical URL. Legacy hash bookmarks still work. Articles are static HTML with no extra client libraries.
 
@@ -57,7 +57,7 @@ Tool URLs open the existing app directly. Each has readable introductory context
 - **Autonomous Mission Design Studio** for generating satellite mission architectures, comparing tradeoffs, previewing orbit designs, saving scenarios, and exporting reports.
 - **Live Orbit Dashboard** for exploring CelesTrak catalog summaries, object classes, crowded altitude shells, risk bands, and a 3D Earth orbit viewer.
 - **Launch Impact Simulator** for testing satellite count, altitude, inclination, mission lifetime, fragments, deorbit planning, and rocket-body disposal.
-- **[Mission Replay](https://orbitguard.vercel.app/#replay)** with a scrubbable flight path, payload deployment, risk changes and a downloadable mission autopsy.
+- **[Mission Replay](https://orbitguard.space/#replay)** with a scrubbable flight path, payload deployment, risk changes and a downloadable mission autopsy.
 - **Space Traffic Control Center** for simulated conjunction alerts, avoidance maneuvers, orbital health maps, traffic forecasts, operator views, and command logs.
 - **Weather Ops** for NOAA space-weather data and ground-station weather effects on drag, communications, optical tracking, and laser-link reliability.
 - **Space Encyclopedia** with 200 curated aerospace topics, search/filtering, on-demand article generation, browser caching, and live-data fact checks.
@@ -88,17 +88,17 @@ assets/social-preview.png
 The live site also uses this same branded preview for OpenGraph and Twitter/X cards:
 
 ```text
-https://orbitguard.vercel.app/public/og-image.png
+https://orbitguard.space/public/og-image.png
 ```
 
 ## Practical Guides
 
 Lightweight pages that explain the tools, assumptions and limitations without loading the 3D workspace:
 
-- [Satellite mission design](https://orbitguard.vercel.app/guides/satellite-mission-design.html)
-- [Orbital debris risk](https://orbitguard.vercel.app/guides/orbital-debris-risk.html)
-- [Launch impact simulation](https://orbitguard.vercel.app/guides/launch-impact-simulation.html)
-- [Space sustainability](https://orbitguard.vercel.app/guides/space-sustainability.html)
+- [Satellite mission design](https://orbitguard.space/guides/satellite-mission-design.html)
+- [Orbital debris risk](https://orbitguard.space/guides/orbital-debris-risk.html)
+- [Launch impact simulation](https://orbitguard.space/guides/launch-impact-simulation.html)
+- [Space sustainability](https://orbitguard.space/guides/space-sustainability.html)
 
 ## Tech Stack
 
@@ -197,7 +197,7 @@ Before sharing a new version publicly:
 - Check desktop and mobile widths for overflow, overlapping text, and oversized controls
 - Check the browser console for new errors
 - Confirm the live Vercel URL updates after pushing to GitHub
-- Submit `https://orbitguard.vercel.app/sitemap.xml` in Google Search Console when the site is ready to index
+- Submit `https://orbitguard.space/sitemap.xml` in Google Search Console when the site is ready to index
 
 ## License
 

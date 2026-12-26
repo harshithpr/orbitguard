@@ -104,7 +104,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const url = new URL(req.url || "/", `https://${req.headers?.host || "orbitguard.vercel.app"}`);
+    const url = new URL(req.url || "/", `https://${req.headers?.host || "orbitguard.space"}`);
 
     const catalog = await loadCatalog();
 

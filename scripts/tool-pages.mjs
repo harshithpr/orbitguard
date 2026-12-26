@@ -34,7 +34,7 @@ export const tools = [
 const escape = value => value.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
 export function renderToolPage(template, tool) {
-  const url = "https://orbitguard.vercel.app/" + tool.slug;
+  const url = "https://orbitguard.space/" + tool.slug;
   const title = tool.title + " | OrbitGuard";
   const schema = {
     "@context": "https://schema.org",
@@ -42,9 +42,9 @@ export function renderToolPage(template, tool) {
       { "@type": "WebApplication", name: tool.title, url, description: tool.description,
         applicationCategory: "EducationalApplication", operatingSystem: "Web browser",
         isAccessibleForFree: true, browserRequirements: "JavaScript and WebGL for interactive visualization",
-        isPartOf: { "@id": "https://orbitguard.vercel.app/#website" } },
+        isPartOf: { "@id": "https://orbitguard.space/#website" } },
       { "@type": "BreadcrumbList", itemListElement: [
-        { "@type": "ListItem", position: 1, name: "OrbitGuard", item: "https://orbitguard.vercel.app/" },
+        { "@type": "ListItem", position: 1, name: "OrbitGuard", item: "https://orbitguard.space/" },
         { "@type": "ListItem", position: 2, name: tool.title, item: url }
       ] }
     ]

@@ -47,3 +47,18 @@ ANTHROPIC_MODEL=claude-sonnet-4-20250514
 ## GitHub Pages Alternative
 
 GitHub Pages is best for static sites. OrbitGuard has API endpoints, so GitHub Pages can host the frontend only, not the API. Use Vercel, Render, Railway, or Fly.io if you want the public API too.
+
+## Production domain: orbitguard.space
+
+The canonical production URL is `https://orbitguard.space`. Metadata, generated tool pages, social image URLs, robots.txt and sitemap.xml use this origin. Analytics supports the custom domain and Vercel deployment hosts.
+
+Complete the domain connection before publishing this migration:
+
+1. In the existing OrbitGuard Vercel project's Settings → Domains, attach `orbitguard.space` to Production.
+2. Attach `www.orbitguard.space` and redirect it permanently to `orbitguard.space`.
+3. Use the exact DNS records Vercel recommends for this project. Preserve unrelated DNS records. Verify DNS and the HTTPS certificate before deploying.
+4. Deploy this source with `npm run build` and output directory `dist`.
+5. Once the new site is healthy, redirect the old production host `orbitguard.vercel.app` to `orbitguard.space`, preserving paths and query strings. Keep preview deployment URLs available. Do not enable this redirect before the new domain works.
+6. Verify the new property in Google Search Console and submit `https://orbitguard.space/sitemap.xml`. The existing HTML verification file is preserved; check whether the new property requires a different verification method. Complete Change of Address if available for the existing property.
+
+Check the homepage, all three tool routes, guides, `/api/v1/health`, sitemap, robots.txt, social image, and a missing page after deployment. Confirm old bookmarks still resolve. See [Vercel's custom domain guide](https://vercel.com/docs/domains/working-with-domains/add-a-domain).

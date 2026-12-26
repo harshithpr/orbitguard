@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://orbitguard.vercel.app/sitemap.xml
+Sitemap: https://orbitguard.space/sitemap.xml

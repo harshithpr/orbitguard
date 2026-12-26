@@ -13,7 +13,7 @@ A space sustainability web app that visualizes orbital congestion, simulates sat
 Website:
 
 ```text
-https://orbitguard.vercel.app
+https://orbitguard.space
 ```
 
 Topics:
@@ -81,7 +81,7 @@ Use this post:
 ```text
 I am a high school student interested in aerospace engineering, and I built OrbitGuard: a web app that visualizes space debris, simulates satellite launch impact, and helps users compare sustainable mission designs.
 
-Live demo: https://orbitguard.vercel.app
+Live demo: https://orbitguard.space
 GitHub: https://github.com/harshithpr/orbitguard
 
 I would appreciate feedback on the aerospace modeling, UI, data sources, and roadmap.

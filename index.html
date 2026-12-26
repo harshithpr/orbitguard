@@ -11,9 +11,9 @@
     <meta property="og:description" content="Explore satellite congestion, compare mission designs, and simulate launch impacts with OrbitGuard, a free educational space sustainability platform.">
     <meta property="og:site_name" content="OrbitGuard">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://orbitguard.vercel.app/">
-    <meta property="og:image" content="https://orbitguard.vercel.app/public/og-image.png">
-    <meta property="og:image:secure_url" content="https://orbitguard.vercel.app/public/og-image.png">
+    <meta property="og:url" content="https://orbitguard.space/">
+    <meta property="og:image" content="https://orbitguard.space/public/og-image.png">
+    <meta property="og:image:secure_url" content="https://orbitguard.space/public/og-image.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -21,16 +21,16 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="OrbitGuard | Free Satellite &amp; Space Debris Simulator">
     <meta name="twitter:description" content="Explore satellite congestion, compare mission designs, and simulate launch impacts with OrbitGuard, a free educational space sustainability platform.">
-    <meta name="twitter:image" content="https://orbitguard.vercel.app/public/og-image.png">
+    <meta name="twitter:image" content="https://orbitguard.space/public/og-image.png">
     <meta name="twitter:image:alt" content="OrbitGuard social preview with the OrbitGuard logo and orbital risk intelligence platform title">
     <title>OrbitGuard | Free Satellite &amp; Space Debris Simulator</title>
-    <link rel="canonical" href="https://orbitguard.vercel.app/">
+    <link rel="canonical" href="https://orbitguard.space/">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
-        "@id": "https://orbitguard.vercel.app/#website",
-        "url": "https://orbitguard.vercel.app/",
+        "@id": "https://orbitguard.space/#website",
+        "url": "https://orbitguard.space/",
         "name": "OrbitGuard",
         "alternateName": "Orbit Guard",
         "description": "Explore satellite congestion, compare mission designs, and simulate launch impacts with OrbitGuard, a free educational space sustainability platform.",
@@ -100,6 +100,7 @@
           <div class="hero-inner">
             <div class="hero-copy">
               <p class="kicker">Orbital Risk Intelligence Platform</p>
+              <a class="home-domain" href="https://orbitguard.space/">orbitguard.space <span aria-hidden="true">↗</span></a>
               <h1>Orbit<span>Guard</span></h1>
               <p class="hero-lede">Explore Earth's orbital traffic, compare satellite missions, and simulate launch impacts with free educational space sustainability tools.</p>
               <div class="hero-commands">
@@ -1665,7 +1666,7 @@
               <p>Building OrbitGuard to make orbital sustainability understandable.</p>
               <div class="about-actions">
                 <a class="top-link" href="https://github.com/harshithpr/orbitguard" target="_blank" rel="noreferrer">View GitHub</a>
-                <a class="top-link" href="https://orbitguard.vercel.app" target="_blank" rel="noreferrer">Open Live Demo</a>
+                <a class="top-link" href="https://orbitguard.space" target="_blank" rel="noreferrer">Open Live Demo</a>
                 <a class="top-link" href="docs/ABOUT_CREATOR.md">Read Roadmap</a>
               </div>
             </aside>
@@ -1738,7 +1739,7 @@
               </div>
               <div class="about-actions">
                 <a class="top-link" href="https://github.com/harshithpr/orbitguard" target="_blank" rel="noreferrer">GitHub Repo</a>
-                <a class="top-link" href="https://orbitguard.vercel.app" target="_blank" rel="noreferrer">Live Website</a>
+                <a class="top-link" href="https://orbitguard.space" target="_blank" rel="noreferrer">Live Website</a>
                 <a class="top-link" href="https://www.credly.com/badges/d74e2ecb-c57e-44fd-87ad-6acd2b58008c/public_url" target="_blank" rel="noreferrer">Python Credential</a>
               </div>
             </article>
@@ -1760,7 +1761,7 @@
       </nav>
       <span>Built by Harshith Pranav Praveen. Data: CelesTrak SATCAT, NOAA SWPC, and weather APIs. Risk scores are educational screening models, not operational flight safety products.</span>
       <span class="footer-links">
-        <a href="https://orbitguard.vercel.app">Live demo</a>
+        <a href="https://orbitguard.space/">orbitguard.space</a>
         <a href="https://github.com/harshithpr/orbitguard" target="_blank" rel="noreferrer">GitHub</a>
         <a href="docs/API.md">API docs</a>
         <a href="docs/ABOUT_CREATOR.md">About creator</a>
@@ -1776,9 +1777,10 @@
       };
     </script>
     <script>
-      if (location.hostname.endsWith(".vercel.app")) {
+      if (["orbitguard.space", "www.orbitguard.space"].includes(location.hostname) || location.hostname.endsWith(".vercel.app")) {
         const analytics = document.createElement("script");
         analytics.src = "/_vercel/insights/script.js";
+        analytics.defer = true;
         document.head.append(analytics);
       }
     </script>

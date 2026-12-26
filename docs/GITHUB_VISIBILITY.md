@@ -15,7 +15,7 @@ A space sustainability web app that visualizes orbital congestion, simulates sat
 Use this website:
 
 ```text
-https://orbitguard.vercel.app
+https://orbitguard.space
 ```
 
 Use accurate topics:
@@ -75,7 +75,7 @@ Put OrbitGuard first if aerospace is the main story you want people to notice.
 Go to Google Search Console and submit:
 
 ```text
-https://orbitguard.vercel.app/sitemap.xml
+https://orbitguard.space/sitemap.xml
 ```
 
 The repository includes `robots.txt` and `sitemap.xml` so crawlers have a clean entry point.
@@ -87,7 +87,7 @@ Use this short post when sharing for feedback:
 ```text
 I built OrbitGuard, a space sustainability web app that visualizes orbital congestion, simulates satellite launch impact, and analyzes debris risk using public orbital data. I would love feedback on the aerospace modeling, UI, and roadmap.
 
-Live demo: https://orbitguard.vercel.app
+Live demo: https://orbitguard.space
 GitHub: https://github.com/harshithpr/orbitguard
 ```
 

@@ -670,3 +670,27 @@ body.cursor-effects-enabled dialog[open] button { cursor: pointer; }
   .snapshot-stat:not(:first-child):not(:nth-child(3)) { padding-left: 5%; }
   .snapshot .snapshot-stat { font-size: .76rem; }
 }
+
+/* Public domain identity and a calmer, grouped footer. */
+.home-domain {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  margin-top: .85rem;
+  padding: .35rem .7rem;
+  border: 1px solid #73cbff40;
+  border-radius: 999px;
+  background: #10253d80;
+  color: #a6dfff;
+  font: 500 .75rem/1.5 var(--font-mono);
+  text-decoration: none;
+}
+.home-domain:hover { color: #fff; border-color: #73cbff; }
+.home-domain:focus-visible { outline: 2px solid #73cbff; outline-offset: 4px; }
+footer { flex-direction: column; align-items: center; gap: 1.25rem; }
+footer .guide-links { max-width: 68rem; padding: .75rem 0; line-height: 1.65; }
+footer > span:not(.footer-links) { max-width: 60rem; line-height: 1.75; text-wrap: pretty; }
+footer .footer-links { gap: .5rem 1.25rem; line-height: 1.8; }
+@media (max-width: 520px) {
+  footer .guide-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem 1rem; text-align: left; font-size: .84rem; }
+}
