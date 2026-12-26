@@ -3987,7 +3987,7 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
 
   const centerX = width * (state.missionReplay.cameraMode === "rocket-chase" ? 0.42 : 0.5);
   const centerY = height * 0.5;
-  const earthRadius = Math.min(width, height) * 0.18;
+  const earthRadius = Math.min(width, height) * 0.22;
   const targetRadius = earthRadius + Math.min(width, height) * (scenario.altitude > 2000 ? 0.25 : 0.15 + scenario.altitude / 9000);
   const heatColor = scenario.riskIndex >= 82 ? readCssVar("--danger", "#f87171") : scenario.riskIndex >= 58 ? readCssVar("--warning", "#facc15") : readCssVar("--accent", "#93c5fd");
 
@@ -4049,20 +4049,30 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
     context.save();
     context.translate(rocketX, rocketY);
     context.rotate(Math.atan2(by - ay, bx - ax) + Math.PI / 2);
-    context.fillStyle = "#f8fafc";
-    context.fillRect(-3, -18, 6, 28);
-    context.fillStyle = readCssVar("--simulated-color", "#a78bfa");
+    const hull = context.createLinearGradient(-5, 0, 5, 0);
+    hull.addColorStop(0, "#6c8296");
+    hull.addColorStop(0.45, "#f4f7fa");
+    hull.addColorStop(1, "#9aafc0");
+    context.fillStyle = hull;
+    context.fillRect(-4, -18, 8, 28);
+    context.fillStyle = "#162332";
+    context.fillRect(-4, 3, 8, 3);
+    context.fillStyle = "#e4edf5";
     context.beginPath();
     context.moveTo(0, -28);
-    context.lineTo(7, -16);
-    context.lineTo(-7, -16);
+    context.lineTo(4, -16);
+    context.lineTo(-4, -16);
     context.closePath();
     context.fill();
     if (ascent > 0 && ascent < 1) {
-      context.fillStyle = "rgb(251 191 36 / 0.72)";
+      const exhaust = context.createLinearGradient(0, 10, 0, 34);
+      exhaust.addColorStop(0, "#e8f7ff");
+      exhaust.addColorStop(0.3, "#7acbff");
+      exhaust.addColorStop(1, "rgba(255, 174, 87, 0)");
+      context.fillStyle = exhaust;
       context.beginPath();
       context.moveTo(-5, 10);
-      context.lineTo(0, 27 + Math.sin(now * 0.02) * 5);
+      context.lineTo(0, 34 + Math.sin(now * 0.012) * 2);
       context.lineTo(5, 10);
       context.closePath();
       context.fill();
@@ -6520,13 +6530,21 @@ async function initLaunchSequence() {
 
 function createLaunchRocket(THREE) {
   const rocket = new THREE.Group();
+  // Revolved nozzle contour gives engines a flared, hollow bell.
+  const nozzle = (radius, height) => new THREE.LatheGeometry([
+    new THREE.Vector2(radius * 0.32, height * 0.5),
+    new THREE.Vector2(radius * 0.28, height * 0.28),
+    new THREE.Vector2(radius * 0.48, -height * 0.05),
+    new THREE.Vector2(radius * 0.74, -height * 0.32),
+    new THREE.Vector2(radius, -height * 0.5)
+  ], 16);
   const white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.36, metalness: 0.26 });
   const black = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.42, metalness: 0.32 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.68 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.68, side: THREE.DoubleSide });
   const accent = new THREE.MeshStandardMaterial({
     color: hexToNumber(readCssVar("--accent", "#60a5fa")),
     emissive: hexToNumber(readCssVar("--accent", "#60a5fa")),
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0,
     roughness: 0.32,
     metalness: 0.22
   });
@@ -6572,22 +6590,22 @@ function createLaunchRocket(THREE) {
     fin.rotation.y = -angle;
     stageOne.add(fin);
 
-    const engine = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.18, 20), metal);
+    const engine = new THREE.Mesh(nozzle(0.075, 0.18), metal);
     engine.position.set(Math.cos(angle + Math.PI / 4) * 0.1, -1.98, Math.sin(angle + Math.PI / 4) * 0.1);
-    engine.rotation.x = Math.PI;
+    engine.rotation.x = 0;
     stageOne.add(engine);
   }
 
-  const centerEngine = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.2, 24), metal);
+  const centerEngine = new THREE.Mesh(nozzle(0.078, 0.2), metal);
   centerEngine.position.y = -2.02;
-  centerEngine.rotation.x = Math.PI;
+  centerEngine.rotation.x = 0;
   stageOne.add(centerEngine);
 
   for (let index = 0; index < 8; index += 1) {
     const angle = (index / 8) * Math.PI * 2;
-    const engine = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.13, 16), metal);
+    const engine = new THREE.Mesh(nozzle(0.04, 0.13), metal);
     engine.position.set(Math.cos(angle) * 0.18, -2, Math.sin(angle) * 0.18);
-    engine.rotation.x = Math.PI;
+    engine.rotation.x = 0;
     stageOne.add(engine);
   }
 
@@ -6997,10 +7015,12 @@ function updateLaunchCamera(time, maxQShake) {
   const orbital = easeInOut(clamp((time - 20) / 10, 0, 1));
   const camera = viz.camera;
 
-  camera.position.x = lerp(0.18, 0.45, orbital) + maxQShake * 0.75;
-  camera.position.y = lerp(-0.72, 1.35, Math.max(ascent * 0.65, orbital)) + maxQShake * 0.35;
-  camera.position.z = lerp(7.35, 7.4, orbital);
-  camera.lookAt(lerp(0, -0.7, orbital), lerp(-0.98, 0.55, Math.max(ascent * 0.55, orbital)), lerp(0, -1.1, orbital));
+  // Frame the orbital tableau by width on phones, without resizing the canvas.
+  const portraitDistance = Math.max(1, 1 / Math.max(camera.aspect, 0.5));
+  camera.position.x = lerp(0.18, 1.1, orbital) + maxQShake * 0.3;
+  camera.position.y = lerp(-0.72, 2.3, Math.max(ascent * 0.65, orbital));
+  camera.position.z = lerp(7.35, 10.8, orbital) * portraitDistance;
+  camera.lookAt(lerp(0, -0.7, orbital), lerp(-0.98, -1.05, orbital), lerp(0, -1.1, orbital));
 }
 
 function updateLaunchSequenceUi(time, phase) {
