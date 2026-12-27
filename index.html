@@ -428,6 +428,10 @@
       </section>
 
       <section class="mode-panel" id="dashboardMode">
+        <header class="dashboard-heading">
+          <div><p class="eyebrow">Earth orbit / Catalog intelligence</p><h1>Orbital Overview</h1></div>
+          <div class="dashboard-provenance"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#Database"/></svg><span id="dashboardCatalogDate">CelesTrak catalog snapshot</span></div>
+        </header>
         <section class="control-band" aria-label="Analyzer controls">
           <label>
             Orbit
@@ -473,9 +477,9 @@
             <span id="riskFilterValue">0</span>
           </label>
 
-          <button id="resetFilters" type="button">Reset</button>
-          <button id="exportCsv" type="button">Download Data CSV</button>
-          <button id="downloadOrbitJson" type="button">Download Data JSON</button>
+          <button id="resetFilters" type="button" title="Reset filters"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#RefreshCw"/></svg>Reset</button>
+          <button id="exportCsv" type="button" title="Download filtered catalog as CSV"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#FileText"/></svg>CSV</button>
+          <button id="downloadOrbitJson" type="button" title="Download filtered catalog as JSON"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#Database"/></svg>JSON</button>
         </section>
 
         <section class="metrics-grid dashboard-metrics" aria-label="Catalog metrics">
@@ -511,42 +515,6 @@
           </article>
         </section>
 
-        <section class="weather-digest panel" aria-label="Current space and ground station weather">
-          <div class="panel-heading">
-            <div>
-              <p class="eyebrow">Live operations layer</p>
-              <h2>Current Space Environment</h2>
-            </div>
-            <div class="weather-actions">
-              <span id="weatherUpdated" class="panel-stat">Loading weather...</span>
-              <button id="weatherRefreshDashboard" type="button">Refresh Weather</button>
-            </div>
-          </div>
-          <div class="weather-digest-grid">
-            <article class="weather-chip">
-              <span>Kp index</span>
-              <strong id="dashKpValue">-</strong>
-              <small id="dashKpLevel">NOAA SWPC geomagnetic activity</small>
-            </article>
-            <article class="weather-chip">
-              <span>F10.7 flux</span>
-              <strong id="dashF107Value">-</strong>
-              <small id="dashF107Note">Solar radio flux proxy</small>
-            </article>
-            <article class="weather-chip">
-              <span>Solar wind</span>
-              <strong id="dashSolarWindValue">-</strong>
-              <small id="dashSolarWindNote">Speed and particle density</small>
-            </article>
-            <article class="weather-chip">
-              <span>Drag impact</span>
-              <strong id="dashDragValue">-</strong>
-              <small id="dashDragNote">LEO deorbit timeline shift</small>
-            </article>
-          </div>
-          <div class="ground-digest" id="groundStationDigest">Ground station weather loading...</div>
-        </section>
-
         <section class="analysis-layout">
           <article class="panel orbit-panel">
             <div class="panel-heading">
@@ -576,14 +544,15 @@
                   <input id="orbitTrailsToggle" class="orbit-trails-toggle" type="checkbox">
                   <span>Orbit trails</span>
                 </label>
-                <div class="viewer-links">
-                  <button id="downloadGoogleEarthKml" type="button">Download Google Earth KML</button>
-                  <a class="top-link" href="https://earth.google.com/web/" target="_blank" rel="noreferrer">Open Google Earth</a>
-                </div>
               </div>
             </div>
             <div class="orbit-scene" id="orbitScene" aria-label="3D Earth orbit visualizer">
               <canvas id="orbitCanvas" width="900" height="560" aria-label="Fallback orbital population visualization"></canvas>
+            </div>
+            <div class="viewer-links">
+              <small class="panel-note">Sampled catalog; object sizes and orbital distances are illustrative.</small>
+              <button id="downloadGoogleEarthKml" type="button">Export KML</button>
+              <a class="top-link" href="https://earth.google.com/web/" target="_blank" rel="noreferrer">Google Earth <svg class="icon" aria-hidden="true"><use href="public/icons.svg#ArrowUpRight"/></svg></a>
             </div>
             <div class="solar-system-panel" id="solarSystemPanel" aria-live="polite"></div>
           </article>
@@ -613,6 +582,23 @@
               <small id="scenarioDelta">-</small>
             </div>
           </article>
+        </section>
+
+        <section class="weather-digest panel" aria-label="Current space and ground station weather">
+          <div class="panel-heading">
+            <div><p class="eyebrow">Environmental conditions</p><h2>Space Weather</h2></div>
+            <div class="weather-actions">
+              <span id="weatherUpdated" class="panel-stat">Loading weather...</span>
+              <button id="weatherRefreshDashboard" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#RefreshCw"/></svg>Refresh Weather</button>
+            </div>
+          </div>
+          <div class="weather-digest-grid">
+            <article class="weather-chip"><span>Kp index</span><strong id="dashKpValue">-</strong><small id="dashKpLevel">NOAA SWPC geomagnetic activity</small></article>
+            <article class="weather-chip"><span>F10.7 flux</span><strong id="dashF107Value">-</strong><small id="dashF107Note">Solar radio flux proxy</small></article>
+            <article class="weather-chip"><span>Solar wind</span><strong id="dashSolarWindValue">-</strong><small id="dashSolarWindNote">Speed and particle density</small></article>
+            <article class="weather-chip"><span>Drag impact</span><strong id="dashDragValue">-</strong><small id="dashDragNote">LEO deorbit timeline shift</small></article>
+          </div>
+          <div class="ground-digest" id="groundStationDigest">Ground station weather loading...</div>
         </section>
 
         <section class="chart-grid" aria-label="Catalog charts">
@@ -1425,6 +1411,7 @@
               <span id="replayHudPhase">Countdown</span>
               <strong id="replayHudCallout">Preparing mission timeline</strong>
             </div>
+            <p class="panel-note">Illustrative paths and object sizes. Falcon 9 model: <a href="public/models/CREDITS.md">Space Radar, CC BY 4.0</a>. Not affiliated with SpaceX.</p>
           </article>
 
           <aside class="panel replay-telemetry-panel">

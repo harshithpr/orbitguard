@@ -1106,6 +1106,8 @@ function renderDataSourceStatus(status = state.catalog.refreshStatus) {
   state.catalog.refreshStatus = status;
   const generatedDate = catalogGeneratedDate();
   const dateLabel = generatedDate?.toLocaleDateString("en-US", { dateStyle: "medium" }) || "Date unavailable";
+  const dashboardDate = document.getElementById("dashboardCatalogDate");
+  if (dashboardDate) dashboardDate.textContent = `CelesTrak snapshot / ${dateLabel}`;
   const liveCount = state.catalog.liveStatus?.earthOrbitingObjects;
   const countLabel = Number.isFinite(liveCount) && status === "live"
     ? numberFormat(liveCount)
@@ -3211,6 +3213,7 @@ function renderMetrics() {
   elements.metricCrowdedBand.textContent = crowdedBand ? `${crowdedBand.band} km` : "-";
   elements.metricCrowdedBandNote.textContent = crowdedBand ? `${numberFormat(crowdedBand.count)} objects in highest-density shell` : "No matching altitude shell";
   elements.metricRisk.textContent = summaryRiskLevel;
+  elements.metricRisk.style.color = riskColor(summary.averageRisk);
   elements.metricRiskNote.textContent = `${Math.round(summary.averageRisk)} average catalog risk index`;
   elements.scenarioIndex.textContent = Math.round(scenario.projected);
   elements.scenarioDelta.textContent = `${scenario.delta >= 0 ? "+" : ""}${scenario.delta.toFixed(1)} vs current filter`;
@@ -3968,6 +3971,23 @@ function drawMissionReplayCanvas(scenario = currentReplayScenario(), progress = 
 
   if (!canvas) {
     return;
+  }
+
+  const replay = state.missionReplay;
+  if (replay.scene3d) {
+    replay.scene3d.render(scenario, progress, replay.cameraMode, replay.playing);
+    return;
+  }
+  if (state.mode === "replay" && !replay.loading3d && !replay.failed3d) {
+    replay.loading3d = true;
+    import("./replayScene.js").then(module => module.createReplayScene(canvas.parentElement)).then(scene => {
+      replay.scene3d = scene;
+      canvas.style.opacity = "0";
+      drawMissionReplayCanvas();
+    }).catch(error => {
+      replay.failed3d = true;
+      console.warn("3D replay unavailable; retaining canvas replay.", error);
+    }).finally(() => { replay.loading3d = false; });
   }
 
   const { context, width, height } = setCanvasSize(canvas);
@@ -5042,7 +5062,7 @@ function seededUnit(value) {
 
 function altitudeToSceneRadius(altitude) {
   const safeAltitude = clamp(altitude, 120, 46000);
-  return 1.1 + (Math.log10(safeAltitude + 500) / Math.log10(46500)) * 3.15;
+  return 1.28 + Math.log1p(safeAltitude / 2000) * 0.5;
 }
 
 function orbitalPosition(object, radius) {
@@ -5223,7 +5243,7 @@ async function initOrbitScene() {
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     container.append(renderer.domElement);
-    camera.position.set(0, 1.15, 7.3);
+    camera.position.set(0, 2.5, 6.2);
     camera.lookAt(0, 0, 0);
     root.rotation.x = -0.22;
     root.rotation.y = 0.16;
@@ -5240,7 +5260,7 @@ async function initOrbitScene() {
     const earthTexture = createEarthTexture(THREE);
     const cloudTexture = createCloudTexture(THREE);
     const earth = new THREE.Mesh(
-      new THREE.SphereGeometry(0.72, 80, 48),
+      new THREE.SphereGeometry(1.15, 64, 40),
       new THREE.MeshStandardMaterial({
         map: earthTexture,
         roughness: 0.74,
@@ -5250,7 +5270,7 @@ async function initOrbitScene() {
     earthSystem.add(earth);
 
     const atmosphere = new THREE.Mesh(
-      new THREE.SphereGeometry(0.767, 64, 40),
+      new THREE.SphereGeometry(1.18, 48, 32),
       new THREE.ShaderMaterial({
         vertexShader: `varying float edge;
           void main() {
@@ -5268,7 +5288,7 @@ async function initOrbitScene() {
     earthSystem.add(atmosphere);
 
     const clouds = new THREE.Mesh(
-      new THREE.SphereGeometry(0.735, 80, 48),
+      new THREE.SphereGeometry(1.16, 48, 32),
       new THREE.MeshBasicMaterial({
         map: cloudTexture,
         transparent: true,
@@ -5279,6 +5299,7 @@ async function initOrbitScene() {
     earthSystem.add(clouds);
 
     const earthMarkers = createEarthSurfaceMarkers(THREE);
+    earthMarkers.visible = false;
     earth.add(earthMarkers);
 
     addThreeRing(THREE, earthSystem, altitudeToSceneRadius(2000), hexToNumber(readCssVar("--chart-leo", "#60a5fa")));
@@ -7352,14 +7373,14 @@ function createPointCloud(THREE, objects, limit, pointSize, forceLaunchColor) {
 
 function createObjectModelGroup(THREE, catalogObjects, launchObjects) {
   const group = new THREE.Group();
-  const selectedObjects = representativeObjects(catalogObjects, launchObjects, state.mode === "time" ? 90 : 120);
+  const selectedObjects = representativeObjects(catalogObjects, launchObjects, state.mode === "time" ? 20 : 28);
 
   for (let index = 0; index < selectedObjects.length; index += 1) {
     const object = selectedObjects[index];
     const radius = altitudeToSceneRadius(object.altitude) + 0.035;
     const [x, y, z] = orbitalPosition(object, radius);
     const model = createOrbitObjectModel(THREE, object);
-    const scale = object.simulated ? 2.55 : object.riskScore > 72 ? 2.18 : 1.82;
+    const scale = object.simulated ? 0.85 : 0.6;
     model.position.set(x, y, z);
     model.lookAt(0, 0, 0);
     model.rotateY(Math.PI / 2);
@@ -7374,7 +7395,7 @@ function createObjectModelGroup(THREE, catalogObjects, launchObjects) {
   iss.position.set(issX, issY, issZ);
   iss.lookAt(0, 0, 0);
   iss.rotateY(Math.PI / 2);
-  iss.scale.setScalar(2.85);
+  iss.scale.setScalar(1.1);
   group.add(iss);
 
   const label = createBodyLabel(THREE, "ISS reference orbit", issX, issY + 0.22, issZ);
@@ -8366,6 +8387,16 @@ function hasVisiblePreview() {
 
 function wireMissionReplayControls() {
   if (state.display.reduceMotion || reducedMotionQuery.matches) state.missionReplay.playing = false;
+  window.addEventListener("pagehide", event => {
+    stopMissionReplayLoop();
+    if (!event.persisted) state.missionReplay.scene3d?.dispose();
+  });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && state.mode === "replay") {
+      renderMissionReplay();
+      startMissionReplayLoop();
+    }
+  });
 
   function setPlayback(playing) {
     if (playing && state.missionReplay.clock >= MISSION_REPLAY_DURATION) state.missionReplay.clock = 0;
