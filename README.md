@@ -31,7 +31,7 @@
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 
-![OrbitGuard spacecraft spotlight and catalog snapshot](assets/homepage.png)
+![OrbitGuard homepage with spacecraft spotlight and catalog snapshot](assets/homepage-current.webp)
 
 ## Overview
 
@@ -75,17 +75,19 @@ The public website is **[orbitguard.space](https://orbitguard.space/)**. Each to
 
 ## Screenshots
 
+Captured from [orbitguard.space](https://orbitguard.space/). Interactive scenes illustrate mission concepts; they are not operational flight predictions.
+
 | Mission Replay | Mission Design Studio |
 | --- | --- |
-| ![Mission Replay](assets/mission-replay.png) | ![Mission Design Studio](assets/mission-design-studio.png) |
+| ![Mission replay with Earth, deployment paths and mission telemetry](assets/mission-replay-current.webp) | ![Mission Design Studio comparing constellation options](assets/mission-design-studio-current.webp) |
 
 | Orbit Dashboard | Launch Simulator |
 | --- | --- |
-| ![Orbit dashboard](assets/dashboard.png) | ![Launch simulator](assets/launch-simulator.png) |
+| ![Orbit dashboard with catalog filters and orbital visualization](assets/dashboard-current.webp) | ![Launch sequence with spacecraft deployment and telemetry](assets/launch-simulator-current.webp) |
 
 | Space Traffic Control | Social Preview |
 | --- | --- |
-| ![Space Traffic Control](assets/traffic-control.png) | ![OrbitGuard social preview](assets/social-preview.png) |
+| ![Space Traffic Control with orbital risk shells and simulated alerts](assets/traffic-control-current.webp) | ![OrbitGuard social preview](assets/social-preview.png) |
 
 ## Social Preview
 
@@ -184,6 +186,8 @@ OrbitGuard was built by **Harshith Pranav Praveen**, a high school student inter
 - Replace educational drag scaling with a full atmospheric-density model
 
 ## Credits
+
+- Launch vehicle: [Falcon9 Launch by Space Radar](https://www.spaceradar.ai/assets/index.html), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Adapted staging, scale and materials; see [asset credits](public/models/CREDITS.md). No SpaceX affiliation or endorsement.
 
 - Planet maps: [Solar System Scope / INOVE](https://www.solarsystemscope.com/textures/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Resized to 1024 pixels and converted to WebP. These are illustrative composite maps, not live observations.
 
