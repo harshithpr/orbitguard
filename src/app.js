@@ -6328,8 +6328,23 @@ function createLaunchPadEnvironment(THREE) {
   flameTrench.position.set(0, -3.18, 0.1);
   group.add(platform, flameTrench);
 
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160),
+    new THREE.MeshStandardMaterial({ color: 0x3b514b, roughness: 1 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.set(0, -3.32, -30);
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 80), concrete);
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(2.7, -3.31, -30);
+  group.add(ground, road);
+  for (const x of [-3.3, -4.1, -4.9]) {
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.85, 16), towerMaterial);
+    tank.position.set(x, -2.87, -2.6);
+    group.add(tank);
+  }
+
   const tower = new THREE.Group();
-  tower.position.set(-0.72, -2.2, 0.02);
+  tower.position.set(-0.72, -1.5, 0.02);
+  tower.scale.y = 1.6;
   for (const x of [-0.08, 0.08]) {
     for (const z of [-0.08, 0.08]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.018, 2.2, 0.018), towerMaterial);
@@ -6420,7 +6435,14 @@ async function initLaunchSequence() {
     const launchPad = createLaunchPadEnvironment(THREE);
     root.add(launchPad);
 
-    const rocket = createLaunchRocket(THREE);
+    let rocket;
+    try {
+      const { loadLaunchVehicle } = await import("./launchVehicle.js");
+      rocket = await loadLaunchVehicle();
+    } catch (error) {
+      console.warn("Detailed launch vehicle unavailable; using built-in model.", error);
+      rocket = createLaunchRocket(THREE);
+    }
     const plume = createLaunchPlume(THREE);
     rocket.add(plume);
     root.add(rocket);
@@ -6867,18 +6889,19 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
   const orbital = easeInOut(clamp((clampedTime - 20) / 10, 0, 1));
   const launchComplete = easeInOut(clamp((clampedTime - 27) / 8, 0, 1));
   const rocket = viz.rocket;
-  const maxQShake = phase.name === "Max-Q" && !state.display.reduceMotion ? Math.sin(clampedTime * 34) * 0.038 : 0;
+  const maxQShake = phase.name === "Max-Q" && !state.display.reduceMotion ? Math.sin(clampedTime * 18) * 0.004 : 0;
 
   rocket.position.set(lerp(0, -1.72, orbital), lerp(-1.06, 1.64, liftoff) + maxQShake, lerp(0, -0.85, orbital));
-  rocket.rotation.z = lerp(0, -Math.PI / 2.45, orbital);
+  const gravityTurn = easeInOut(clamp((clampedTime - 5) / 21, 0, 1));
+  rocket.rotation.z = -gravityTurn * Math.PI / 2.45;
   rocket.rotation.x = lerp(0, 0.12, orbital);
   rocket.scale.setScalar(lerp(1.03, 0.54, orbital));
 
   if (viz.launchPad) {
-    viz.launchPad.position.y = lerp(0, -2.8, atmosphereExit);
+    viz.launchPad.position.y = -18 * easeInOut(clamp((clampedTime - 3) / 9, 0, 1));
     viz.launchPad.position.z = lerp(0, 1.2, atmosphereExit);
-    setObjectOpacity(viz.launchPad, 1 - clamp((clampedTime - 9) / 8, 0, 1));
-    viz.launchPad.visible = clampedTime < 19;
+    setObjectOpacity(viz.launchPad, 1 - clamp((clampedTime - 7) / 5, 0, 1));
+    viz.launchPad.visible = clampedTime < 12;
   }
 
   if (viz.skyShell) {
@@ -6895,8 +6918,8 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
   if (clampedTime >= 10) {
     viz.stageOne.position.y = -separation * 1.05 - clamp((clampedTime - 13) / 8, 0, 1) * 1.2;
     viz.stageOne.position.x = -separation * 0.28 - clamp((clampedTime - 13) / 8, 0, 1) * 0.42;
-    viz.stageOne.rotation.z = separation * 1.25 + clamp((clampedTime - 13) / 8, 0, 1) * 4.4;
-    viz.stageOne.rotation.x = separation * 0.55;
+    viz.stageOne.rotation.z = separation * 0.12 + clamp((clampedTime - 13) / 8, 0, 1) * 0.4;
+    viz.stageOne.rotation.x = separation * 0.08;
   } else {
     viz.stageOne.position.set(0, 0, 0);
     viz.stageOne.rotation.set(0, 0, 0);
@@ -6907,15 +6930,18 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
     const direction = index === 0 ? -1 : 1;
     const half = viz.fairingHalves[index];
     half.position.x = fairingProgress * direction * 0.48;
-    half.position.y = 1.74 + fairingProgress * 0.2;
+    half.position.y = (rocket.userData.fairingBaseY ?? 1.74) + fairingProgress * 0.2;
     half.rotation.z = fairingProgress * direction * 1.1;
     half.rotation.x = fairingProgress * 0.55;
     setObjectOpacity(half, 1 - clamp((clampedTime - 22) / 3, 0, 1));
   }
 
-  const earthOpacity = clamp((clampedTime - 20) / 5, 0, 1);
+  const earthOpacity = easeInOut(clamp((clampedTime - 13) / 10, 0, 1));
+  viz.earth.visible = earthOpacity > 0;
+  viz.atmosphere.visible = earthOpacity > 0;
   viz.earth.material.opacity = earthOpacity;
   if (viz.earthClouds) {
+    viz.earthClouds.visible = earthOpacity > 0;
     viz.earthClouds.material.opacity = earthOpacity * 0.5;
     viz.earthClouds.rotation.y = clampedTime * 0.017 + orbital * 0.3;
   }
@@ -6931,7 +6957,7 @@ function setLaunchSequenceTime(time, deltaSeconds = 0.016) {
   }
 
   const plumeIntensity = launchPlumeIntensity(clampedTime);
-  viz.plume.position.y = clampedTime < 10.2 ? -1.98 : 0.14;
+  viz.plume.position.y = clampedTime < 10.2 ? -1.98 : (rocket.userData.upperEngineY ?? 0.14);
   viz.plume.material.opacity = plumeIntensity * (clampedTime > 22 ? 0.35 : 1);
   updateLaunchParticles(clampedTime, deltaSeconds, plumeIntensity);
 
@@ -6969,28 +6995,23 @@ function launchPlumeIntensity(time) {
 function updateLaunchParticles(time, deltaSeconds, intensity) {
   const viz = state.launchSequence;
   const positions = viz.plumePositions;
-  const velocities = viz.plumeVelocities;
   const life = viz.plumeLife;
   const colors = viz.plumeColors;
-  const baseY = time < 10.2 ? -1.98 : 0.14;
   const count = life.length;
 
+  // Time-based particles scrub cleanly and never accumulate frame-rate-dependent drift.
   for (let index = 0; index < count; index += 1) {
     const offset = index * 3;
-    life[index] -= deltaSeconds * (0.55 + intensity * 0.92);
-
-    if (life[index] <= 0 || intensity <= 0.05) {
-      resetLaunchParticle(index, positions, velocities, life, colors, baseY, intensity);
-      if (intensity <= 0.05) {
-        life[index] *= 0.08;
-      }
-    } else {
-      positions[offset] += velocities[offset] * deltaSeconds * 22;
-      positions[offset + 1] += velocities[offset + 1] * deltaSeconds * 22;
-      positions[offset + 2] += velocities[offset + 2] * deltaSeconds * 22;
-      velocities[offset] *= 1.004;
-      velocities[offset + 2] *= 1.004;
-    }
+    const age = (index / count + time * (1.7 + (index % 7) * 0.09)) % 1;
+    const angle = index * 2.399963;
+    const radius = (0.035 + age * age * (time > 13 ? 0.32 : 0.17)) * (0.4 + (index % 11) / 18);
+    positions[offset] = Math.cos(angle) * radius;
+    positions[offset + 1] = -age * (0.45 + intensity * 1.5);
+    positions[offset + 2] = Math.sin(angle) * radius;
+    const brightness = (1 - age) * (1 - age);
+    colors[offset] = brightness;
+    colors[offset + 1] = brightness * (0.92 - age * 0.48);
+    colors[offset + 2] = brightness * (0.8 - age * 0.7);
   }
 
   viz.plume.geometry.getAttribute("position").needsUpdate = true;
@@ -7027,10 +7048,11 @@ function updateLaunchCamera(time, maxQShake) {
 
   // Frame the orbital tableau by width on phones, without resizing the canvas.
   const portraitDistance = Math.max(1, 1 / Math.max(camera.aspect, 0.5));
-  camera.position.x = lerp(0.18, 1.1, orbital) + maxQShake * 0.3;
-  camera.position.y = lerp(-0.72, 2.3, Math.max(ascent * 0.65, orbital));
-  camera.position.z = lerp(7.35, 10.8, orbital) * portraitDistance;
-  camera.lookAt(lerp(0, -0.7, orbital), lerp(-0.98, -1.05, orbital), lerp(0, -1.1, orbital));
+  const chaseY = viz.rocket.position.y + (time >= 13 ? 0.65 : -0.3);
+  camera.position.x = lerp(1.7 - ascent * 0.65, 1.1, orbital) + maxQShake * 0.3;
+  camera.position.y = lerp(chaseY + 0.4, 2.3, orbital);
+  camera.position.z = lerp(7.5, 10.8, orbital) * Math.sqrt(portraitDistance);
+  camera.lookAt(lerp(viz.rocket.position.x, -0.7, orbital), lerp(chaseY, -1.05, orbital), lerp(0, -1.1, orbital));
 }
 
 function updateLaunchSequenceUi(time, phase) {

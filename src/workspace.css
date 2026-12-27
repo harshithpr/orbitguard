@@ -75,7 +75,10 @@ body[data-entry-mode] .mode-panel h1 { font-size: 1.65rem; line-height: 1.25; ma
 .tool-reading h2 { font-size: 1.2rem; margin-top: 1.5rem; }
 
 /* Quiet telemetry framing keeps attention on the simulation. */
+.launch-visual { min-width: 0; }
 .launch-hud {
+  position: static;
+  margin-top: .65rem;
   background: rgba(6, 14, 23, .94);
   backdrop-filter: none;
   border-color: rgba(115, 202, 255, .25);

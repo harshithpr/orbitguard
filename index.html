@@ -1253,8 +1253,10 @@
           </div>
 
           <div class="launch-sequence-grid">
-            <div class="launch-viewport" id="launchSequenceViewport">
-              <canvas id="launchSequenceCanvas" aria-label="Procedural 3D rocket launch sequence"></canvas>
+            <div class="launch-visual">
+              <div class="launch-viewport" id="launchSequenceViewport">
+                <canvas id="launchSequenceCanvas" aria-label="3D launch sequence from ignition to satellite deployment"></canvas>
+              </div>
               <div class="launch-hud" aria-live="polite">
                 <span id="launchPhaseLabel">Ignition buildup</span>
                 <strong id="launchClock">T+00:00</strong>
@@ -1292,7 +1294,7 @@
             </aside>
           </div>
 
-          <p class="time-note">Performance note: the vehicle, exhaust, stars, orbital ring, and satellites are generated in code. There are no heavy model downloads, so the scene stays responsive on laptops and phones.</p>
+          <p class="time-note">Illustrative Falcon 9 launch. Vehicle model by <a href="https://www.spaceradar.ai/assets/index.html" target="_blank" rel="noopener">Space Radar</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; adapted for OrbitGuard. Not affiliated with SpaceX.</p>
         </section>
 
         <section class="panel mission-compare-panel">
