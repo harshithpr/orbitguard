@@ -1449,13 +1449,13 @@
         <section class="panel command-hero traffic-command-hero">
           <div>
             <p class="eyebrow">Space Traffic Control Center</p>
-            <h2>Orbital Traffic Command</h2>
+            <h1>Orbital Traffic Command</h1>
             <p class="panel-note">Monitor simulated conjunction alerts, inspect altitude-shell health, test avoidance maneuvers, trigger debris events, forecast congestion, and export a professional traffic assessment.</p>
           </div>
           <div class="command-actions">
-            <button id="triggerDebrisEvent" type="button">Trigger Fragmentation Event</button>
-            <button id="resetTrafficEvent" type="button">Reset Traffic</button>
-            <button id="downloadTrafficReport" type="button">Download Traffic Report</button>
+            <button id="triggerDebrisEvent" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#ChartScatter"/></svg>Simulate Fragmentation</button>
+            <button id="resetTrafficEvent" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#RefreshCw"/></svg>Reset</button>
+            <button id="downloadTrafficReport" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#FileText"/></svg>Export Report</button>
           </div>
         </section>
 
@@ -1499,18 +1499,19 @@
                 <p class="eyebrow">Orbital traffic map</p>
                 <h2>Traffic Density + Risk Shells</h2>
               </div>
-              <span class="panel-stat">Educational simulation</span>
+              <button id="trafficMotion" type="button" aria-pressed="false">Pause motion</button>
             </div>
             <div class="digital-twin-viewport traffic-viewport">
               <canvas id="trafficMapCanvas" aria-label="Space traffic control orbital map"></canvas>
             </div>
+            <div class="traffic-map-caption"><span id="trafficMapSelection">Selected simulated alert</span><small>Illustrative paths and sizes; not operational collision predictions.</small></div>
           </article>
 
           <aside class="panel traffic-alert-panel">
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Conjunction alert feed</p>
-                <h2>Predicted Close Approaches</h2>
+                <h2>Simulated Close Approaches</h2>
               </div>
             </div>
             <div class="alert-list traffic-alert-feed" id="trafficAlertFeed"></div>

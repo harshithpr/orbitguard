@@ -124,6 +124,47 @@ body[data-entry-mode] .mode-panel h1 { font-size: 1.65rem; line-height: 1.25; ma
 .launch-visual { min-width: 0; }
 .replay-viewport { position: relative; }
 .replay-viewport .replay-webgl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.traffic-viewport { position:relative; contain:layout paint; }
+.traffic-viewport .traffic-webgl { position:absolute; inset:0; width:100%; height:100%; }
+#trafficMode .command-hero h1 { font-size:1.8rem; letter-spacing:0; margin:.35rem 0; }
+#trafficMode .icon { width:18px; height:18px; flex-shrink:0; }
+#trafficMode .command-actions button { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; }
+#trafficMode #triggerDebrisEvent, #trafficMode #resetTrafficEvent, #trafficMotion { color:var(--text); background:var(--bg-panel); border:1px solid var(--line); }
+#trafficMode #triggerDebrisEvent { border-color:color-mix(in srgb,var(--warning) 45%,var(--line)); }
+#trafficMode .command-metrics { gap:0; padding:.5rem 0; border-bottom:1px solid var(--line); }
+#trafficMode .command-metrics .metric { background:transparent; border:0; border-right:1px solid var(--line); border-radius:0; padding:.75rem 1rem; gap:.6rem; }
+#trafficMode .command-metrics .metric:first-child { padding-left:0; }
+#trafficMode .command-metrics .metric:last-child { border-right:0; }
+#trafficMode .command-metrics strong { font-size:1.5rem; line-height:1.15; }
+#trafficActivePayloads { color:var(--success); }
+#trafficDebrisObjects { color:var(--danger); }
+#trafficHighRiskPasses { color:var(--warning); }
+#trafficMode .traffic-layout { grid-template-columns:minmax(0,1fr) minmax(300px,360px); gap:1.5rem; }
+#trafficMode .traffic-layout > .panel, #trafficMode .traffic-secondary-grid > .panel { background:transparent; border:0; border-radius:0; padding:0; min-width:0; }
+#trafficMode .traffic-layout > .panel:nth-child(n+3), #trafficMode .traffic-secondary-grid > .panel { border-top:1px solid var(--line); padding-top:1rem; }
+#trafficMode .traffic-viewport { height:460px; max-height:60dvh; }
+#trafficMode .traffic-alert-feed { max-height:460px; padding:2px; scrollbar-width:thin; }
+#trafficMode .traffic-alert { border:0; border-left:2px solid var(--alert-color); border-bottom:1px solid var(--line); border-radius:0; background:transparent; padding:.85rem; display:grid; gap:.5rem; transition:background 150ms ease; }
+#trafficMode .traffic-alert.active { background:var(--accent-soft); box-shadow:none; }
+#trafficMode .traffic-alert:hover { background:var(--bg-panel); transform:none; }
+#trafficMode .traffic-alert strong { font-size:.85rem; line-height:1.5; overflow-wrap:anywhere; }
+#trafficMode .traffic-alert small { font-size:.76rem; line-height:1.5; }
+#trafficMode .traffic-secondary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; }
+#trafficMode :is(.selected-alert-card,.maneuver-result,.forecast-card,.operator-card) { background:transparent; border:0; border-radius:0; padding:.6rem 0; }
+.traffic-map-caption { display:grid; gap:.4rem; padding:.8rem 0; font-size:.82rem; color:var(--text); }
+.traffic-map-caption small { color:var(--muted); line-height:1.5; }
+@media(max-width:1100px) {
+  #trafficMode .command-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #trafficMode .traffic-layout { grid-template-columns:minmax(0,1fr); }
+  #trafficMode .traffic-alert-feed { max-height:340px; }
+}
+@media(max-width:600px) {
+  #trafficMode .command-hero h1 { font-size:1.55rem; }
+  #trafficMode .command-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #trafficMode .command-metrics .metric { padding:.75rem 0; border-right:0; }
+  #trafficMode .traffic-secondary-grid { grid-template-columns:minmax(0,1fr); }
+  #trafficMode .traffic-viewport { height:360px; }
+}
 .launch-hud {
   position: static;
   margin-top: .65rem;

@@ -1,15 +1,14 @@
 import * as THREE from "three";
-import { loadLaunchVehicle } from "./launchVehicle.js";
 
 const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
 
 // Rendering is driven by the app's existing replay loop; this scene owns no timers.
-export async function createReplayScene(container) {
-  const vehicle = await loadLaunchVehicle();
+export async function createReplayScene(container, { traffic = false } = {}) {
+  const vehicle = traffic ? new THREE.Group() : await (await import("./launchVehicle.js")).loadLaunchVehicle();
   const canvas = document.createElement("canvas");
-  canvas.className = "replay-webgl";
-  canvas.setAttribute("aria-label", "3D orbital mission replay");
+  canvas.className = traffic ? "traffic-webgl" : "replay-webgl";
+  canvas.setAttribute("aria-label", traffic ? "3D illustrative orbital traffic map" : "3D orbital mission replay");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -23,7 +22,7 @@ export async function createReplayScene(container) {
   scene.add(sun);
   let lastArgs = null, disposed = false;
   const texture = new THREE.TextureLoader().load(new URL("../public/globe.webp", import.meta.url).href, () => {
-    if (lastArgs && !disposed) render(...lastArgs);
+    if (lastArgs && !disposed) (traffic ? renderTraffic : render)(...lastArgs);
   });
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -89,16 +88,112 @@ export async function createReplayScene(container) {
   let width = 0, height = 0, lastTime = null;
   const orbitPoint = (angle, radius, out) => out.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius).applyQuaternion(orbit.quaternion);
 
+  const trafficRings = [];
+  let bodies, encounter, encounterPoints, encounterMarkers;
+  let trafficClock = 0, trafficLastFrame = null;
+  if (traffic) {
+    vehicle.visible = shell.visible = ring.visible = false;
+    for (let i = 0; i < 8; i++) {
+      const line = new THREE.LineLoop(ring.geometry, ring.material.clone());
+      line.rotation.set(0.4 + i * 0.045, 0, 0.12);
+      scene.add(line);
+      trafficRings.push(line);
+    }
+    bodies = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 10),
+      new THREE.MeshStandardMaterial({ color: 0xe0b66e, metalness: 0.4, roughness: 0.5 }), 32);
+    bodies.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    bodies.frustumCulled = false;
+    encounterPoints = new Float32Array(6);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.BufferAttribute(encounterPoints, 3));
+    encounter = new THREE.Line(geometry, new THREE.LineBasicMaterial({ color: 0xffb46c }));
+    encounter.frustumCulled = false;
+    encounterMarkers = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0),
+      new THREE.MeshBasicMaterial({ color: 0xffb46c }), 2);
+    encounterMarkers.frustumCulled = false;
+    scene.add(bodies, encounter, encounterMarkers);
+  }
+
+  function resize() {
+    const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
+    if (w === width && h === height) return;
+    width = w; height = h;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  function renderTraffic(objects, shells, alert, now, animate, emergency, color) {
+    if (disposed) return;
+    lastArgs = [objects, shells, alert, now, animate, emergency, color];
+    resize();
+    if (trafficLastFrame !== null && animate) trafficClock += Math.min(0.05, Math.max(0, (now - trafficLastFrame) / 1000));
+    trafficLastFrame = now;
+    earth.rotation.y = trafficClock * 0.015;
+    trafficRings.forEach((line, i) => {
+      line.visible = i < shells.length;
+      if (!line.visible) return;
+      line.scale.setScalar(2.3 + i * 0.14);
+      line.material.color.set(shells[i].color);
+      line.material.opacity = 0.18 + (100 - shells[i].health) / 300;
+    });
+    let payloadCount = 0, bodyCount = 0, debrisCount = 0;
+    for (let i = 0; i < Math.min(objects.length, 120); i++) {
+      const object = objects[i];
+      const seed = Number(object.norad) || i + 1;
+      const radius = 2.3 + Math.min(0.85, Math.log1p(Math.max(0, object.altitude) / 2000) * 0.35);
+      const angle = seed * 2.399963 + trafficClock * (0.035 + (i % 7) * 0.004);
+      const inclination = (Number(object.inclination) || 45) * Math.PI / 180;
+      marker.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius * Math.sin(inclination), Math.sin(angle) * radius * Math.cos(inclination));
+      marker.rotation.set(inclination, angle, seed % 3);
+      marker.scale.setScalar(1.6);
+      marker.updateMatrix();
+      if (object.type === "PAY" && payloadCount < 48) {
+        payloads.setMatrixAt(payloadCount, marker.matrix);
+        panels.setMatrixAt(payloadCount++, marker.matrix);
+      } else if (object.type === "R/B" && bodyCount < 32) {
+        bodies.setMatrixAt(bodyCount++, marker.matrix);
+      } else if (debrisCount < 64) {
+        debrisPositions.set([marker.position.x, marker.position.y, marker.position.z], debrisCount++ * 3);
+      }
+    }
+    if (emergency) {
+      for (let i = 0; i < 16; i++) {
+        const angle = trafficClock * 0.05 + i * 0.13;
+        debrisPositions.set([Math.cos(angle) * 2.7, Math.sin(angle) * 1.8, Math.sin(angle) * 2], debrisCount++ * 3);
+      }
+    }
+    payloads.count = panels.count = payloadCount;
+    bodies.count = bodyCount;
+    payloads.instanceMatrix.needsUpdate = panels.instanceMatrix.needsUpdate = bodies.instanceMatrix.needsUpdate = true;
+    debrisGeometry.setDrawRange(0, debrisCount);
+    debrisGeometry.attributes.position.needsUpdate = true;
+    encounter.visible = encounterMarkers.visible = Boolean(alert);
+    if (alert) {
+      encounter.material.color.set(color);
+      encounterMarkers.material.color.set(color);
+      const offset = Number(alert.id.split("-").pop()) || 0;
+      const angle = 0.65 + offset * 0.15 + Math.sin(trafficClock * 0.05) * 0.1;
+      for (let i = 0; i < 2; i++) {
+        const a = angle + i * (0.08 + Math.min(0.3, alert.missDistanceKm * 0.03));
+        marker.position.set(Math.cos(a) * 2.7, Math.sin(a) * 1.3, Math.sin(a) * 2.4);
+        marker.scale.setScalar(1);
+        marker.updateMatrix();
+        encounterMarkers.setMatrixAt(i, marker.matrix);
+        encounterPoints.set([marker.position.x, marker.position.y, marker.position.z], i * 3);
+      }
+      encounterMarkers.instanceMatrix.needsUpdate = true;
+      encounter.geometry.attributes.position.needsUpdate = true;
+    }
+    camera.position.set(0.6, 3, 8.8).multiplyScalar(Math.max(1, 1 / camera.aspect));
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  }
+
   function render(scenario, progress, mode, playing) {
     if (disposed) return;
     lastArgs = [scenario, progress, mode, playing];
-    const w = Math.max(1, container.clientWidth), h = Math.max(1, container.clientHeight);
-    if (w !== width || h !== height) {
-      width = w; height = h;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
+    resize();
     const time = progress.time;
     const launch = scenario.phaseType === "launch";
     const ascent = smooth((time - 8) / 35);
@@ -175,7 +270,7 @@ export async function createReplayScene(container) {
     renderer.render(scene, camera);
   }
   container.append(canvas);
-  return { render, dispose() {
+  return { render, renderTraffic, dispose() {
     disposed = true;
     lastArgs = null;
     const geometries = new Set(), materials = new Set();

@@ -4365,6 +4365,8 @@ function renderTrafficAlerts(alerts = buildTrafficAlerts()) {
 }
 
 function renderSelectedTrafficAlert(alert = selectedTrafficAlert()) {
+  const mapSelection = document.getElementById("trafficMapSelection");
+  if (mapSelection) mapSelection.textContent = alert ? `${alert.severity} / ${alert.primary} / ${decimal(alert.missDistanceKm, 2)} km` : "No simulated alert selected";
   if (!alert) {
     elements.selectedTrafficAlert.innerHTML = `<p class="empty-state">No simulated alerts available.</p>`;
     return;
@@ -4498,10 +4500,31 @@ function renderTrafficCommandLog() {
 }
 
 function drawTrafficMap(alerts = buildTrafficAlerts(), shells = buildTrafficHealthShells(), now = performance.now(), sample = null) {
+  if (state.traffic.motionPaused) now = state.traffic.pausedAt || 0;
+  if (state.display.reduceMotion || reducedMotionQuery.matches) now = 0;
   const canvas = elements.trafficMapCanvas;
 
   if (!canvas) {
     return;
+  }
+
+  const traffic = state.traffic;
+  if (traffic.scene3d) {
+    const alert = selectedTrafficAlert(alerts);
+    traffic.scene3d.renderTraffic(sample || representativeObjects(state.objects, [], 120), shells, alert, now,
+      !traffic.motionPaused && !state.display.reduceMotion && !reducedMotionQuery.matches, traffic.emergencyActive, severityColor(alert?.severity));
+    return;
+  }
+  if (state.mode === "traffic" && !traffic.loading3d && !traffic.failed3d) {
+    traffic.loading3d = true;
+    import("./replayScene.js").then(module => module.createReplayScene(canvas.parentElement, { traffic: true })).then(scene => {
+      traffic.scene3d = scene;
+      canvas.style.opacity = "0";
+      drawTrafficMap();
+    }).catch(error => {
+      traffic.failed3d = true;
+      console.warn("3D traffic unavailable; retaining canvas map.", error);
+    }).finally(() => { traffic.loading3d = false; });
   }
 
   const { context, width, height } = setCanvasSize(canvas);
@@ -4581,6 +4604,8 @@ function drawTrafficMap(alerts = buildTrafficAlerts(), shells = buildTrafficHeal
 }
 
 function drawTrafficRadar(alerts = buildTrafficAlerts(), now = performance.now()) {
+  if (state.traffic.motionPaused) now = state.traffic.pausedAt || 0;
+  if (state.display.reduceMotion || reducedMotionQuery.matches) now = 0;
   const canvas = elements.trafficRadarCanvas;
 
   if (!canvas) {
@@ -8389,12 +8414,20 @@ function wireMissionReplayControls() {
   if (state.display.reduceMotion || reducedMotionQuery.matches) state.missionReplay.playing = false;
   window.addEventListener("pagehide", event => {
     stopMissionReplayLoop();
-    if (!event.persisted) state.missionReplay.scene3d?.dispose();
+    stopTrafficAnimationLoop();
+    if (!event.persisted) {
+      state.missionReplay.scene3d?.dispose();
+      state.traffic.scene3d?.dispose();
+    }
   });
   window.addEventListener("pageshow", event => {
     if (event.persisted && state.mode === "replay") {
       renderMissionReplay();
       startMissionReplayLoop();
+    }
+    if (event.persisted && state.mode === "traffic") {
+      renderTrafficControl();
+      startTrafficAnimationLoop();
     }
   });
 
@@ -8435,6 +8468,15 @@ function wireMissionReplayControls() {
 }
 
 function wireTrafficControls() {
+  document.getElementById("trafficMotion")?.addEventListener("click", event => {
+    state.traffic.motionPaused = !state.traffic.motionPaused;
+    state.traffic.pausedAt = performance.now();
+    event.currentTarget.textContent = state.traffic.motionPaused ? "Resume motion" : "Pause motion";
+    event.currentTarget.setAttribute("aria-pressed", String(state.traffic.motionPaused));
+    if (state.traffic.motionPaused) stopTrafficAnimationLoop();
+    else startTrafficAnimationLoop();
+    renderTrafficControl();
+  });
   elements.trafficAlertFeed?.addEventListener("click", (event) => {
     const alertButton = event.target.closest("[data-alert-id]");
 
@@ -8734,6 +8776,7 @@ function stopMissionReplayLoop() {
 }
 
 function startTrafficAnimationLoop() {
+  if (state.mode === "traffic" && state.traffic.motionPaused) return;
   if (state.traffic.animationId || !hasVisiblePreview() || state.display.reduceMotion ||
       document.hidden || reducedMotionQuery.matches) {
     return;
