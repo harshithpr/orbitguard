@@ -3008,6 +3008,23 @@ function renderStudioAutopsy(design) {
 function drawStudioPreview(design, now = performance.now()) {
   const canvas = elements.studioPreviewCanvas;
   if (!canvas || !design) return;
+  const preview = state.studio;
+  if (preview.scene3d) {
+    preview.scene3d.renderStudio(design, now, !state.display.reduceMotion && !reducedMotionQuery.matches, studioScoreColor(design.finalScore));
+    return;
+  }
+  if (state.mode === "studio" && !preview.loading3d && !preview.failed3d) {
+    preview.loading3d = true;
+    import("./replayScene.js").then(module => module.createReplayScene(canvas.parentElement, { studio: true })).then(scene => {
+      preview.scene3d = scene;
+      canvas.style.opacity = "0";
+      drawStudioPreview(preview.previewDesign);
+    }).catch(error => {
+      preview.failed3d = true;
+      console.warn("3D studio unavailable; retaining canvas preview.", error);
+    }).finally(() => { preview.loading3d = false; });
+  }
+  if (state.display.reduceMotion || reducedMotionQuery.matches) now = 0;
 
   const { context, width, height } = setCanvasSize(canvas);
   context.clearRect(0, 0, width, height);
@@ -3187,6 +3204,7 @@ function renderMissionStudio() {
   if (selected) {
     const color = studioScoreColor(selected.finalScore);
     elements.studioPreviewTitle.textContent = selected.name;
+    document.getElementById("studioPreviewMetrics").textContent = `${numberFormat(selected.satellites)} satellites / ${numberFormat(selected.altitude)} km / ${selected.inclination} degrees`;
     elements.studioScoreRing.style.setProperty("--score", selected.finalScore);
     elements.studioScoreRing.style.setProperty("--score-color", color);
     elements.studioScoreValue.textContent = selected.finalScore;
@@ -8478,6 +8496,7 @@ function wireMissionReplayControls() {
     if (!event.persisted) {
       state.missionReplay.scene3d?.dispose();
       state.traffic.scene3d?.dispose();
+      state.studio.scene3d?.dispose();
     }
   });
   window.addEventListener("pageshow", event => {
@@ -8487,6 +8506,10 @@ function wireMissionReplayControls() {
     }
     if (event.persisted && state.mode === "traffic") {
       renderTrafficControl();
+      startTrafficAnimationLoop();
+    }
+    if (event.persisted && state.mode === "studio") {
+      renderMissionStudio();
       startTrafficAnimationLoop();
     }
   });

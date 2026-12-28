@@ -66,7 +66,8 @@ export function renderToolPage(template, tool) {
     page = page.replace("<main>", '<main><header class="tool-context tool-heading"><h1>' + escape(tool.title) + "</h1><p>" + escape(tool.description) + "</p></header>");
   } else {
     const heading = tool.mode === "studio" ? "Mission Design Studio" : "Launch Impact Simulator";
-    page = page.replace("<h2>" + heading + "</h2>", "<h1>" + escape(tool.title) + "</h1>");
+    const tag = tool.mode === "studio" ? "h1" : "h2";
+    page = page.replace("<" + tag + ">" + heading + "</" + tag + ">", "<h1>" + escape(tool.title) + "</h1>");
   }
   return page;
 }

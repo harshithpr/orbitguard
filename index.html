@@ -279,13 +279,13 @@
         <section class="panel command-hero studio-command-hero">
           <div>
             <p class="eyebrow">Autonomous Mission Design Studio</p>
-            <h2>Mission Design Studio</h2>
+            <h1>Mission Design Studio</h1>
             <p class="panel-note">Build a satellite mission goal, generate multiple orbit architectures, compare engineering tradeoffs, preview the selected orbit, and export a professional mission design report.</p>
           </div>
           <div class="command-actions">
-            <button id="studioSaveScenario" type="button">Save Scenario</button>
-            <button id="studioDownloadJson" type="button">Download JSON</button>
-            <button id="studioDownloadTxt" type="button">Download TXT</button>
+            <button id="studioSaveScenario" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#Database"/></svg>Save Scenario</button>
+            <button id="studioDownloadJson" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#FileText"/></svg>JSON</button>
+            <button id="studioDownloadTxt" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#FileText"/></svg>Report</button>
           </div>
         </section>
 
@@ -396,6 +396,10 @@
 
             <div class="studio-preview-viewport">
               <canvas id="studioPreviewCanvas" aria-label="Mission design orbit preview"></canvas>
+            </div>
+            <div class="studio-preview-caption">
+              <strong id="studioPreviewMetrics"></strong>
+              <small>Illustrative orbit and object sizes. Up to 48 representative satellites; scores are educational estimates.</small>
             </div>
 
             <div class="tradeoff-list" id="studioTradeoffs"></div>

@@ -184,6 +184,40 @@ body[data-entry-mode] .mode-panel h1 { font-size: 1.65rem; line-height: 1.25; ma
 .launch-phase-step.active { border-left-color: var(--accent); }
 .replay-controls { border-top: 1px solid var(--line); padding-top: .85rem; }
 .replay-hud { padding-top: .65rem; }
+#studioMode .studio-command-hero h1 { font-size: 1.8rem; line-height: 1.2; margin: .3rem 0 .75rem; }
+#studioMode .command-actions button { display: inline-flex; align-items: center; gap: .5rem; }
+#studioMode .mission-studio { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(330px, 390px); gap: 1.5rem; margin-top: 1.25rem; }
+#studioMode :is(.studio-builder-panel,.studio-options-panel,.studio-preview-panel,.studio-compare-panel) {
+  min-width: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none;
+}
+#studioMode .studio-preview-panel { position: static; border-left: 1px solid var(--line); padding-left: 1.25rem; }
+#studioMode .studio-option-card { border-radius: 8px; padding: 1rem; background: var(--panel-2); transition: border-color .18s ease; }
+#studioMode .studio-option-card:hover { transform: none; }
+#studioMode .studio-option-card.selected { border-color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+#studioMode .studio-option-card header { flex-wrap: wrap; gap: .65rem; }
+#studioMode .studio-card-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; }
+#studioMode .studio-card-actions button { font-size: .8rem; padding: .5rem; white-space: normal; }
+#studioMode .studio-card-actions button:not([data-studio-action="preview"]),
+#studioMode .command-actions button:not(#studioSaveScenario) { background: transparent; color: var(--text); border: 1px solid var(--line); }
+#studioMode .studio-card-actions button:hover { border-color: var(--accent); }
+#studioMode .studio-options-panel > .panel-heading h2 { font-size: 1.15rem; }
+#studioMode .studio-preview-panel .panel-heading { display: grid; grid-template-columns: minmax(0,1fr) 64px; }
+#studioMode .studio-preview-panel h2 { font-size: 1.1rem; overflow-wrap: anywhere; }
+#studioMode .score-ring { width: 64px; height: 64px; }
+#studioMode .score-ring span { width: 50px; height: 50px; font-size: 1.2rem; }
+#studioMode .studio-preview-viewport { height: 340px; min-height: 340px; max-height: 340px; border-radius: 8px; }
+#studioMode .studio-preview-caption { display: grid; gap: .45rem; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+#studioMode .studio-preview-caption strong { color: var(--text); font-weight: 500; }
+#studioMode :is(.studio-compare-panel,.studio-autopsy,.studio-report-preview,.saved-scenarios) { border-top: 1px solid var(--line); padding-top: 1rem; }
+#studioMode .studio-report-preview pre { max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 1180px) {
+  #studioMode .mission-studio { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  #studioMode .studio-preview-panel { grid-column: 1 / -1; border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 1rem; }
+}
+@media (max-width: 700px) {
+  #studioMode .mission-studio { grid-template-columns: minmax(0,1fr); }
+  #studioMode .studio-preview-panel { grid-column: auto; }
+}
 .solar-system-panel { gap: 0; border-top: 1px solid var(--line); }
 .solar-system-panel .environment-card { background: transparent; border: 0; border-radius: 0; padding: 1rem; }
 .solar-system-panel .environment-card + .environment-card { border-left: 1px solid var(--line); }

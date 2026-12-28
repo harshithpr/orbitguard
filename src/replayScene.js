@@ -4,11 +4,11 @@ const clamp = value => Math.max(0, Math.min(1, value));
 const smooth = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
 
 // Rendering is driven by the app's existing replay loop; this scene owns no timers.
-export async function createReplayScene(container, { traffic = false } = {}) {
-  const vehicle = traffic ? new THREE.Group() : await (await import("./launchVehicle.js")).loadLaunchVehicle();
+export async function createReplayScene(container, { traffic = false, studio = false } = {}) {
+  const vehicle = traffic || studio ? new THREE.Group() : await (await import("./launchVehicle.js")).loadLaunchVehicle();
   const canvas = document.createElement("canvas");
-  canvas.className = traffic ? "traffic-webgl" : "replay-webgl";
-  canvas.setAttribute("aria-label", traffic ? "3D illustrative orbital traffic map" : "3D orbital mission replay");
+  canvas.className = studio ? "studio-webgl" : traffic ? "traffic-webgl" : "replay-webgl";
+  canvas.setAttribute("aria-label", studio ? "3D illustrative mission architecture" : traffic ? "3D illustrative orbital traffic map" : "3D orbital mission replay");
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -22,7 +22,7 @@ export async function createReplayScene(container, { traffic = false } = {}) {
   scene.add(sun);
   let lastArgs = null, disposed = false;
   const texture = new THREE.TextureLoader().load(new URL("../public/globe.webp", import.meta.url).href, () => {
-    if (lastArgs && !disposed) (traffic ? renderTraffic : render)(...lastArgs);
+    if (lastArgs && !disposed) (studio ? renderStudio : traffic ? renderTraffic : render)(...lastArgs);
   });
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
@@ -190,6 +190,45 @@ export async function createReplayScene(container, { traffic = false } = {}) {
     renderer.render(scene, camera);
   }
 
+  let studioClock = 0, studioLastFrame = null, studioRadius = null, studioInclination = null;
+  function renderStudio(design, now, animate, color) {
+    if (disposed) return;
+    lastArgs = [design, now, animate, color];
+    resize();
+    const dt = studioLastFrame === null ? 0 : Math.min(0.05, Math.max(0, (now - studioLastFrame) / 1000));
+    studioLastFrame = now;
+    if (animate) studioClock += dt;
+    const radius = 2.3 + Math.log1p(Math.max(0, design.altitude) / 1000) * 0.6;
+    const inclination = design.inclination * Math.PI / 180;
+    const blend = !animate || studioRadius === null ? 1 : 1 - Math.exp(-dt * 6);
+    studioRadius = (studioRadius ?? radius) + (radius - (studioRadius ?? radius)) * blend;
+    studioInclination = (studioInclination ?? inclination) + (inclination - (studioInclination ?? inclination)) * blend;
+    vehicle.visible = false;
+    earth.rotation.y = studioClock * 0.025;
+    orbit.rotation.set(studioInclination, 0, 0);
+    orbit.updateMatrixWorld();
+    ring.scale.setScalar(studioRadius);
+    ring.material.color.set(0x9dbaff);
+    shell.scale.setScalar(studioRadius);
+    shell.material.color.set(color);
+    shell.material.opacity = 0.025;
+    const count = Math.min(48, design.satellites);
+    payloads.count = panels.count = count;
+    for (let i = 0; i < count; i++) {
+      orbitPoint(i / count * Math.PI * 2 + studioClock * 0.12, studioRadius, marker.position);
+      marker.rotation.set(studioInclination, studioClock * 0.12 + i / count * Math.PI * 2, 0);
+      marker.scale.setScalar(1.5);
+      marker.updateMatrix();
+      payloads.setMatrixAt(i, marker.matrix);
+      panels.setMatrixAt(i, marker.matrix);
+    }
+    payloads.instanceMatrix.needsUpdate = panels.instanceMatrix.needsUpdate = true;
+    debrisGeometry.setDrawRange(0, 0);
+    camera.position.set(0.6, 3, 9.5).multiplyScalar(Math.max(1, 0.95 / camera.aspect));
+    camera.lookAt(0, 0, 0);
+    renderer.render(scene, camera);
+  }
+
   function render(scenario, progress, mode, playing) {
     if (disposed) return;
     lastArgs = [scenario, progress, mode, playing];
@@ -270,7 +309,7 @@ export async function createReplayScene(container, { traffic = false } = {}) {
     renderer.render(scene, camera);
   }
   container.append(canvas);
-  return { render, renderTraffic, dispose() {
+  return { render, renderTraffic, renderStudio, dispose() {
     disposed = true;
     lastArgs = null;
     const geometries = new Set(), materials = new Set();
