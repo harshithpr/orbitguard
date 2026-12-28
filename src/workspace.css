@@ -184,6 +184,23 @@ body[data-entry-mode] .mode-panel h1 { font-size: 1.65rem; line-height: 1.25; ma
 .launch-phase-step.active { border-left-color: var(--accent); }
 .replay-controls { border-top: 1px solid var(--line); padding-top: .85rem; }
 .replay-hud { padding-top: .65rem; }
+.solar-system-panel { gap: 0; border-top: 1px solid var(--line); }
+.solar-system-panel .environment-card { background: transparent; border: 0; border-radius: 0; padding: 1rem; }
+.solar-system-panel .environment-card + .environment-card { border-left: 1px solid var(--line); }
+.solar-system-panel .environment-card strong { font-size: 1.1rem; line-height: 1.35; }
+.solar-system-panel .environment-card span { letter-spacing: 0; color: var(--accent); }
+.solar-environment-active .orbit-legend,
+.solar-environment-active .viewer-toggle,
+.solar-environment-active .viewer-links a,
+.solar-environment-active #downloadGoogleEarthKml { display: none; }
+#planetFocusControl[hidden] { display: none; }
+.solar-environment-active .viewer-actions { flex-wrap: wrap; }
+@media (max-width: 700px) {
+  .solar-system-panel { grid-template-columns: 1fr; }
+  .solar-system-panel .environment-card + .environment-card { border-left: 0; border-top: 1px solid var(--line); }
+  .solar-environment-active .environment-selector { flex: 1; min-width: 0; }
+  .solar-environment-active .environment-selector select { width: 100%; min-width: 0; }
+}
 @media (max-width: 600px) {
   .launch-hud { left: .5rem; right: .5rem; bottom: .5rem; padding: .6rem .75rem; }
   .launch-hud strong { font-size: 1.25rem; }

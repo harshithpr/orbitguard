@@ -307,6 +307,7 @@ const state = {
     fragments: 0
   },
   solarSystem: {
+    focus: "all",
     environment: "earth"
   },
   studio: {
@@ -5470,7 +5471,8 @@ function resizeOrbitScene() {
     state.three.camera.aspect = rect.width / Math.max(1, rect.height);
     state.three.camera.lookAt(0, 0, 0);
     state.three.camera.updateProjectionMatrix();
-    state.three.renderer.setSize(rect.width, rect.height);
+    state.three.renderer.setSize(rect.width, rect.height, false);
+    if (state.three.environmentGroup) frameSolarEnvironment();
   } else {
     renderFallbackOrbitCanvas();
   }
@@ -5524,6 +5526,10 @@ function renderOrbitScene() {
 
   syncRendererTarget();
   const THREE = state.three.THREE;
+  const solar = state.mode === "dashboard" && state.solarSystem.environment !== "earth";
+  state.three.scene?.children.forEach(child => {
+    if (child.isAmbientLight) child.intensity = solar ? 0.55 : 1.65;
+  });
   const oldPoints = [state.three.objectPoints, state.three.launchPoints].filter(Boolean);
 
   for (const points of oldPoints) {
@@ -5595,12 +5601,21 @@ function renderSolarSystemPanel() {
   }
 
   const environment = state.mode === "dashboard" ? state.solarSystem.environment : "earth";
+  document.getElementById("planetFocusControl").hidden = environment !== "overview";
+  elements.orbitScene?.classList.toggle("solar-active", environment !== "earth");
+  document.getElementById("environmentSelect").closest("article").classList.toggle("solar-environment-active", environment !== "earth");
   const config = SOLAR_ENVIRONMENTS[environment] || SOLAR_ENVIRONMENTS.earth;
   const space = state.weather.space;
   const marsDelay = simulatedMarsDelayMinutes();
   const lunarScore = lunarNetworkScore();
 
-  elements.orbitViewerTitle.textContent = config.title;
+  elements.orbitViewerTitle.textContent = environment === "overview"
+    ? (state.solarSystem.focus === "all" ? "Solar System" : state.solarSystem.focus)
+    : config.title;
+  const note = elements.orbitScene.closest("article").querySelector(".viewer-links .panel-note");
+  if (note) note.textContent = environment === "earth"
+    ? "Sampled catalog; object sizes and orbital distances are illustrative."
+    : "Illustrative planetary environments; sizes, distances and mission paths are not to scale.";
   elements.solarSystemPanel.innerHTML = `
     <article class="environment-card primary">
       <span>Selected body</span>
@@ -5637,11 +5652,11 @@ function simulatedMarsDelayMinutes() {
 function renderSolarEnvironmentScene(THREE) {
   const environment = state.solarSystem.environment;
   const group = new THREE.Group();
-  group.rotation.x = -0.18;
+  group.rotation.x = environment === "overview" && state.solarSystem.focus === "all" ? 0.8 : -0.18;
   group.rotation.y = 0.18;
   state.three.environmentGroup = group;
   state.three.root.add(group);
-  group.add(createEnvironmentStarField(THREE, environment === "overview" ? 1400 : 900, environment === "overview" ? 12 : 8));
+  group.add(createEnvironmentStarField(THREE, 320, 18));
 
   if (environment === "moon") {
     buildMoonEnvironment(THREE, group);
@@ -5653,12 +5668,19 @@ function renderSolarEnvironmentScene(THREE) {
     buildSolarSystemOverview(THREE, group);
   }
 
-  state.three.camera.position.set(0, 1.1, environment === "overview" ? 8.8 : 6.5);
+  frameSolarEnvironment();
   state.three.controls.target.set(0, 0, 0);
   state.three.controls.minDistance = 2.6;
-  state.three.controls.maxDistance = environment === "overview" ? 16 : 10;
+  state.three.controls.maxDistance = 32;
   state.three.camera.lookAt(0, 0, 0);
   state.three.camera.updateProjectionMatrix();
+}
+
+function frameSolarEnvironment() {
+  const overview = state.solarSystem.environment === "overview" && state.solarSystem.focus === "all";
+  const distance = overview ? Math.max(9, 14 / state.three.camera.aspect) : 5.8 * Math.max(1, 0.95 / state.three.camera.aspect);
+  state.three.camera.position.set(0, overview ? 0 : 0.6, distance);
+  state.three.camera.lookAt(0, 0, 0);
 }
 
 function buildMoonEnvironment(THREE, group) {
@@ -5667,6 +5689,8 @@ function buildMoonEnvironment(THREE, group) {
     new THREE.SphereGeometry(0.82, 64, 48),
     new THREE.MeshStandardMaterial({
       map: moonTexture,
+      bumpMap: moonTexture,
+      bumpScale: 0.008,
       roughness: 0.95,
       metalness: 0.02
     })
@@ -5705,6 +5729,8 @@ function buildMarsEnvironment(THREE, group) {
     new THREE.SphereGeometry(0.86, 64, 48),
     new THREE.MeshStandardMaterial({
       map: marsTexture,
+      bumpMap: marsTexture,
+      bumpScale: 0.005,
       roughness: 0.92,
       metalness: 0.02
     })
@@ -5737,7 +5763,7 @@ function buildMarsEnvironment(THREE, group) {
 
 function buildSolarWeatherEnvironment(THREE, group) {
   const sun = new THREE.Mesh(
-    new THREE.SphereGeometry(0.9, 128, 128),
+    new THREE.SphereGeometry(0.9, 48, 32),
     new THREE.MeshBasicMaterial({
       map: createSunTexture(THREE),
       color: 0xffd166
@@ -5762,27 +5788,38 @@ function buildSolarWeatherEnvironment(THREE, group) {
 
 function buildSolarSystemOverview(THREE, group) {
   const planets = [
-    { name: "Sun", orbit: 0, angle: 0, radius: 0.42, texture: createSunTexture(THREE), emissive: true },
-    { name: "Mercury", orbit: 0.82, angle: 0.62, radius: 0.065, texture: createRockyPlanetTexture(THREE, "mercury") },
-    { name: "Venus", orbit: 1.14, angle: 2.02, radius: 0.105, texture: createRockyPlanetTexture(THREE, "venus"), glow: 0xfde68a },
-    { name: "Earth", orbit: 1.5, angle: 3.02, radius: 0.13, texture: createEarthTexture(THREE), glow: 0x60a5fa },
-    { name: "Moon", orbit: 1.68, angle: 3.12, radius: 0.038, texture: createMoonTexture(THREE) },
-    { name: "Mars", orbit: 1.95, angle: 4.16, radius: 0.1, texture: createMarsTexture(THREE), glow: 0xf97316 },
-    { name: "Jupiter", orbit: 2.8, angle: 5.16, radius: 0.29, texture: createGasGiantTexture(THREE, "jupiter") },
-    { name: "Saturn", orbit: 3.65, angle: 0.26, radius: 0.24, texture: createGasGiantTexture(THREE, "saturn"), rings: true },
-    { name: "Uranus", orbit: 4.35, angle: 1.32, radius: 0.17, texture: createGasGiantTexture(THREE, "uranus"), rings: "thin" },
-    { name: "Neptune", orbit: 5.0, angle: 2.58, radius: 0.16, texture: createGasGiantTexture(THREE, "neptune") }
+    { name: "Sun", orbit: 0, angle: 0, radius: 0.42, texture: () => createSunTexture(THREE), emissive: true },
+    { name: "Mercury", orbit: 0.82, angle: 0.62, radius: 0.065, texture: () => createRockyPlanetTexture(THREE, "mercury") },
+    { name: "Venus", orbit: 1.14, angle: 2.02, radius: 0.105, texture: () => createRockyPlanetTexture(THREE, "venus"), glow: 0xfde68a },
+    { name: "Earth", orbit: 1.5, angle: 3.02, radius: 0.13, texture: () => createEarthTexture(THREE), glow: 0x60a5fa },
+    { name: "Moon", orbit: 1.68, angle: 3.12, radius: 0.038, texture: () => createMoonTexture(THREE) },
+    { name: "Mars", orbit: 1.95, angle: 4.16, radius: 0.1, texture: () => createMarsTexture(THREE), glow: 0xf97316 },
+    { name: "Jupiter", orbit: 2.8, angle: 5.16, radius: 0.29, texture: () => createGasGiantTexture(THREE, "jupiter") },
+    { name: "Saturn", orbit: 3.65, angle: 0.26, radius: 0.24, texture: () => createGasGiantTexture(THREE, "saturn"), rings: true },
+    { name: "Uranus", orbit: 4.35, angle: 1.32, radius: 0.17, texture: () => createGasGiantTexture(THREE, "uranus"), rings: "thin" },
+    { name: "Neptune", orbit: 5.0, angle: 2.58, radius: 0.16, texture: () => createGasGiantTexture(THREE, "neptune") }
   ];
 
+  const focused = state.solarSystem.focus !== "all";
   for (const planetInfo of planets) {
-    const { name, orbit, angle, radius } = planetInfo;
+    if (focused && planetInfo.name !== state.solarSystem.focus) {
+      continue;
+    }
+    const { name, angle } = planetInfo;
+    const orbit = focused ? 0 : planetInfo.orbit;
+    const radius = focused ? (planetInfo.rings ? 0.8 : 1.1) : planetInfo.radius;
+    const texture = planetInfo.texture();
     const material = planetInfo.emissive
-      ? new THREE.MeshBasicMaterial({ map: planetInfo.texture, color: 0xfff0a6 })
-      : new THREE.MeshStandardMaterial({ map: planetInfo.texture, roughness: 0.74, metalness: 0.03 });
+      ? new THREE.MeshBasicMaterial({ map: texture, color: 0xfff0a6 })
+      : new THREE.MeshStandardMaterial({ map: texture, roughness: 0.92, metalness: 0,
+        ...(["Moon", "Mercury", "Mars"].includes(name) ? { bumpMap: texture, bumpScale: radius * 0.008 } : {}) });
     const planet = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), material);
-    planet.position.set(Math.cos(angle) * orbit, 0, Math.sin(angle) * orbit * 0.42);
+    planet.position.set(Math.cos(angle) * orbit, 0, Math.sin(angle) * orbit * 0.75);
     planet.userData.rotateSpeed = 0.00025 + radius * 0.001;
-    group.add(planet, createBodyLabel(THREE, name, planet.position.x, radius + 0.2, planet.position.z));
+    group.add(planet);
+    if (!focused && name !== "Moon") {
+      group.add(createBodyLabel(THREE, name, planet.position.x, name === "Venus" ? -radius - 0.2 : radius + 0.2, planet.position.z));
+    }
 
     if (planetInfo.glow) {
       const glow = createAtmosphereGlow(THREE, radius * 1.06, planetInfo.glow, 0.05);
@@ -5790,10 +5827,10 @@ function buildSolarSystemOverview(THREE, group) {
       group.add(glow);
     }
 
-    if (name !== "Sun") {
+    if (name !== "Sun" && !focused) {
       const orbitRing = addThreeRing(THREE, group, orbit, planetInfo.glow || 0x94a3b8);
       orbitRing.material.opacity = 0.18;
-      orbitRing.scale.z = 0.42;
+      orbitRing.scale.z = 0.75;
     }
 
     if (planetInfo.rings) {
@@ -5805,10 +5842,7 @@ function buildSolarSystemOverview(THREE, group) {
     }
   }
 
-  group.add(createAsteroidBelt(THREE, 2.25, 2.54));
-  addMissionArc(THREE, group, 0x60a5fa, 1.9, -1.45, 0.55);
-  addMissionArc(THREE, group, 0xa78bfa, 2.6, -1.25, 0.85);
-  group.add(createBodyLabel(THREE, "Illustration: sizes, distances and paths not to scale", 0.2, -0.72, 0));
+  if (!focused) group.add(createAsteroidBelt(THREE, 2.25, 2.54));
 }
 
 function createTextureFromCanvas(THREE, canvas) {
@@ -5874,11 +5908,12 @@ function createEnvironmentStarField(THREE, count, spread) {
 
 function createAtmosphereGlow(THREE, radius, color, opacity) {
   return new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 72, 72),
-    new THREE.MeshBasicMaterial({
-      color,
+    new THREE.SphereGeometry(radius, 32, 24),
+    new THREE.ShaderMaterial({
+      uniforms: { tint: { value: new THREE.Color(color) }, strength: { value: Math.min(0.5, opacity * 5) } },
+      vertexShader: "varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.0);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}",
+      fragmentShader: "uniform vec3 tint;uniform float strength;varying vec3 n;varying vec3 v;void main(){float rim=pow(1.0-max(dot(normalize(n),normalize(v)),0.0),4.0);gl_FragColor=vec4(tint,rim*strength);}",
       transparent: true,
-      opacity,
       depthWrite: false,
       blending: THREE.AdditiveBlending
     })
@@ -6007,15 +6042,40 @@ function createSolarProminences(THREE) {
 }
 
 function createPlanetRingSystem(THREE, radius, thin = false) {
+  if (!thin) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 256;
+    canvas.height = 1;
+    const context = canvas.getContext("2d");
+    for (let x = 0; x < 256; x++) {
+      const r = 1.24 + x / 255;
+      const gap = r > 1.85 && r < 1.94;
+      const density = gap ? 0.03 : (r < 1.48 ? 0.25 : 0.75) + seededUnit(x + 2600) * 0.2;
+      const shade = Math.round(160 + seededUnit(x + 2700) * 65);
+      context.fillStyle = `rgba(${shade},${Math.round(shade * 0.91)},${Math.round(shade * 0.76)},${density})`;
+      context.fillRect(x, 0, 1, 1);
+    }
+    const texture = createTextureFromCanvas(THREE, canvas);
+    const geometry = new THREE.RingGeometry(radius * 1.24, radius * 2.24, 128);
+    const position = geometry.attributes.position;
+    const uv = geometry.attributes.uv;
+    for (let i = 0; i < position.count; i++) {
+      uv.setXY(i, (Math.hypot(position.getX(i), position.getY(i)) / radius - 1.24), 0.5);
+    }
+    return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+      map: texture, transparent: true, roughness: 1, side: THREE.DoubleSide, depthWrite: false
+    }));
+  }
   const group = new THREE.Group();
   const bands = thin
     ? [[1.55, 0.008, 0xbae6fd, 0.32], [1.82, 0.006, 0xe0f2fe, 0.22]]
-    : [[1.38, 0.014, 0xfde68a, 0.56], [1.68, 0.018, 0xf8c471, 0.42], [1.95, 0.012, 0xfef3c7, 0.34]];
+    : [[1.24, 0.22, 0x8d857b, 0.35], [1.48, 0.37, 0xc8b99d, 0.85], [1.94, 0.3, 0xb8ab92, 0.65]];
 
   for (const [scale, tube, color, opacity] of bands) {
     group.add(new THREE.Mesh(
-      new THREE.RingGeometry(radius * scale, radius * (scale + (thin ? .025 : .23)), 96),
-      new THREE.MeshBasicMaterial({
+      new THREE.RingGeometry(radius * scale, radius * (scale + (thin ? .025 : tube)), 80),
+      new THREE.MeshStandardMaterial({
+        roughness: 1,
         color,
         transparent: true,
         opacity,
@@ -6039,7 +6099,7 @@ function createAsteroidBelt(THREE, inner, outer) {
     const angle = seededUnit(index + 1503) * Math.PI * 2;
     positions[offset] = Math.cos(angle) * radius;
     positions[offset + 1] = (seededUnit(index + 1505) - 0.5) * 0.08;
-    positions[offset + 2] = Math.sin(angle) * radius * 0.35;
+    positions[offset + 2] = Math.sin(angle) * radius * 0.75;
   }
 
   geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
@@ -8661,6 +8721,15 @@ function wireControls() {
 
   elements.environmentSelect.addEventListener("change", () => {
     state.solarSystem.environment = elements.environmentSelect.value;
+    renderOrbitScene();
+    if (state.solarSystem.environment === "earth" && state.three.ready) {
+      state.three.camera.position.set(0, 2.5, 6.2);
+      state.three.controls.target.set(0, 0, 0);
+    }
+    resizeOrbitScene();
+  });
+  document.getElementById("planetFocus").addEventListener("change", event => {
+    state.solarSystem.focus = event.target.value;
     renderOrbitScene();
     resizeOrbitScene();
   });
