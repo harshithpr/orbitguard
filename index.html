@@ -716,12 +716,12 @@
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Historical orbit comparison</p>
-                <h2>OrbitGuard Time Machine</h2>
+                <h1>Time Machine</h1>
               </div>
-              <button id="downloadTimeMachineJson" type="button">Download Comparison</button>
+              <button id="downloadTimeMachineJson" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#FileText"/></svg>Export Comparison</button>
             </div>
             <p class="time-lede">
-              Compare a selected launch year against today's catalog to see how satellites, debris, rocket bodies, and LEO congestion have changed.
+              Explore surviving catalog objects by launch year. This is a reconstruction from current records, not an archived snapshot of past orbital positions or debris creation dates.
             </p>
 
             <div class="time-controls">
@@ -730,7 +730,7 @@
                 <input id="yearSlider" type="range" min="1957" max="2026" value="2010">
               </label>
               <strong id="selectedYear">2010</strong>
-              <button id="compareToday" type="button">Compare With Today</button>
+              <button id="compareToday" type="button">Jump to Current Year</button>
             </div>
 
             <div class="time-toggle-row" aria-label="Object type display toggles">
@@ -756,7 +756,7 @@
           <article class="panel time-summary-panel">
             <div class="compare-grid">
               <div class="compare-card">
-                <p class="eyebrow">Past catalog</p>
+                <p class="eyebrow">Launch-year subset</p>
                 <h3 id="pastYearTitle">2010 Orbit</h3>
                 <p id="pastSummary">Move the slider to view historical orbital congestion.</p>
               </div>
@@ -777,7 +777,7 @@
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Interactive reconstruction</p>
-                <h2>Moveable 3D Orbit View</h2>
+                <h2>Orbital Reconstruction</h2>
               </div>
               <div class="viewer-actions">
                 <div class="legend orbit-legend">
@@ -790,15 +790,18 @@
                   <input id="timeOrbitTrailsToggle" class="orbit-trails-toggle" type="checkbox">
                   <span>Orbit trails</span>
                 </label>
-                <div class="viewer-links">
-                  <button id="downloadTimeGoogleEarthKml" type="button">Download Google Earth KML</button>
-                  <a class="top-link" href="https://earth.google.com/web/" target="_blank" rel="noreferrer">Open Google Earth</a>
-                </div>
+                <label class="viewer-toggle"><input id="timeGrowthToggle" type="checkbox"><span>Later launches (violet)</span></label>
+                <button id="timeResetCamera" type="button" title="Reset camera" aria-label="Reset camera"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#RefreshCw"/></svg></button>
               </div>
             </div>
             <div class="orbit-scene" id="timeOrbitScene" aria-label="OrbitGuard Time Machine 3D orbit visualizer">
               <canvas id="timeOrbitCanvas" width="900" height="560" aria-label="Fallback historical orbital population visualization"></canvas>
             </div>
+            <div class="time-view-caption">
+              <span id="timeSceneSummary"></span>
+              <button id="downloadTimeGoogleEarthKml" type="button">Export KML</button>
+            </div>
+            <p class="panel-note">Sampled objects; sizes and orbital distances are illustrative. Type filters affect the view, not comparison totals.</p>
           </article>
 
           <article class="panel">

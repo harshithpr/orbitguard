@@ -366,6 +366,7 @@ const state = {
     animationId: null
   },
   timeMachine: {
+    showGrowth: false,
     selectedYear: 2010,
     currentYear: new Date().getFullYear(),
     showPayloads: true,
@@ -1712,16 +1713,18 @@ function renderTimeMachine() {
   const payloadChange = current.payloads - past.payloads;
 
   elements.selectedYear.textContent = String(year);
+  elements.yearSlider.value = String(year);
+  document.getElementById("timeSceneSummary").textContent = `${year} / ${numberFormat(filterTimeMachineTypes(pastObjects).length)} matching catalog records`;
   elements.pastYearTitle.textContent = `${year} Orbit`;
   elements.currentYearTitle.textContent = `${state.timeMachine.currentYear} Orbit`;
   elements.pastSummary.innerHTML = timeSummaryMarkup(past);
   elements.currentSummary.innerHTML = timeSummaryMarkup(current);
   elements.differenceSummary.innerHTML = `
-    Compared with ${year}, today's catalog has <strong>${numberFormat(totalChange)}</strong> more tracked objects,
+    The current catalog includes <strong>${numberFormat(totalChange)}</strong> objects associated with launches after ${year},
     including <strong>${numberFormat(payloadChange)}</strong> more payloads,
     <strong>${numberFormat(debrisChange)}</strong> more debris objects,
     and <strong>${numberFormat(leoChange)}</strong> more LEO objects.
-    The growth makes deorbit planning, upper-stage disposal, and lower-congestion mission design more important.
+    This omits objects that have already reentered and does not establish when individual debris fragments formed.
   `;
 
   updateComparisonTable(year, past, current);
@@ -5316,14 +5319,15 @@ async function initOrbitScene() {
     const atmosphere = new THREE.Mesh(
       new THREE.SphereGeometry(1.18, 48, 32),
       new THREE.ShaderMaterial({
+        uniforms: { strength: { value: 0.8 } },
         vertexShader: `varying float edge;
           void main() {
             vec4 view = modelViewMatrix * vec4(position, 1.);
             edge = 1. - max(0., dot(normalMatrix * normal, normalize(-view.xyz)));
             gl_Position = projectionMatrix * view;
           }`,
-        fragmentShader: `varying float edge;
-          void main() { gl_FragColor = vec4(.19,.66,1.,.8 * edge * edge * edge); }`,
+        fragmentShader: `varying float edge; uniform float strength;
+          void main() { gl_FragColor = vec4(.19,.66,1.,strength * edge * edge * edge); }`,
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending
@@ -5546,9 +5550,12 @@ function renderOrbitScene() {
   const THREE = state.three.THREE;
   const solar = state.mode === "dashboard" && state.solarSystem.environment !== "earth";
   state.three.scene?.children.forEach(child => {
-    if (child.isAmbientLight) child.intensity = solar ? 0.55 : 1.65;
+    if (child.isAmbientLight) child.intensity = solar ? 0.55 : state.mode === "time" ? 0.95 : 1.65;
   });
-  const oldPoints = [state.three.objectPoints, state.three.launchPoints].filter(Boolean);
+  state.three.clouds.material.opacity = state.mode === "time" ? 0.18 : 0.52;
+  state.three.atmosphere.material.uniforms.strength.value = state.mode === "time" ? 0.35 : 0.8;
+  const oldPoints = [state.three.objectPoints, state.three.launchPoints, state.three.timeGrowthPoints].filter(Boolean);
+  state.three.timeGrowthPoints = null;
 
   for (const points of oldPoints) {
     state.three.root.remove(points);
@@ -5594,7 +5601,16 @@ function renderOrbitScene() {
   const catalogObjects = sceneCatalogObjects();
   const launchObjects = sceneLaunchObjects();
 
-  state.three.objectPoints = createPointCloud(THREE, catalogObjects, state.mode === "time" ? 3200 : 2200, 0.028, false);
+  state.three.objectPoints = createPointCloud(THREE, catalogObjects, state.mode === "time" ? 1800 : 2200, 0.028, false);
+  if (state.mode === "time" && state.timeMachine.showGrowth) {
+    const later = filterTimeMachineTypes(state.objects.filter(object => object.launchYear > state.timeMachine.selectedYear));
+    const points = createPointCloud(THREE, later, 1000, 0.024, false);
+    points.material.vertexColors = false;
+    points.material.color.set(0xb8a1ff);
+    points.material.opacity = 0.55;
+    state.three.timeGrowthPoints = points;
+    state.three.root.add(points);
+  }
   state.three.launchPoints = launchObjects.length ? createPointCloud(THREE, launchObjects, 700, 0.056, true) : null;
   state.three.modelGroup = createObjectModelGroup(THREE, catalogObjects, launchObjects);
 
@@ -6952,6 +6968,7 @@ function createLaunchSatelliteModel(THREE) {
 
 function createLaunchIssReference(THREE) {
   const group = new THREE.Group();
+  if (state.mode === "time" && !catalogObjects.some(object => Number(object.norad) === 25544)) return group;
   const iss = createIssReferenceModel(THREE);
   iss.scale.setScalar(2.15);
   const label = createBodyLabel(THREE, "ISS / not to scale", 0, 0.4, 0);
@@ -8231,13 +8248,33 @@ function wireDisplaySettings() {
 }
 
 function wireTimeMachineControls() {
-  elements.yearSlider.addEventListener("input", () => {
+  let yearTimer;
+  const applyYear = () => {
+    clearTimeout(yearTimer);
     state.timeMachine.selectedYear = Number(elements.yearSlider.value);
     renderTimeMachine();
+  };
+  elements.yearSlider.addEventListener("input", () => {
+    elements.selectedYear.textContent = elements.yearSlider.value;
+    clearTimeout(yearTimer);
+    yearTimer = setTimeout(applyYear, 90);
   });
+  elements.yearSlider.addEventListener("change", applyYear);
+  window.addEventListener("pagehide", () => clearTimeout(yearTimer));
 
   elements.compareToday.addEventListener("click", () => {
+    elements.yearSlider.value = String(state.timeMachine.currentYear);
+    applyYear();
+  });
+  document.getElementById("timeGrowthToggle").addEventListener("change", event => {
+    state.timeMachine.showGrowth = event.target.checked;
     renderTimeMachine();
+  });
+  document.getElementById("timeResetCamera").addEventListener("click", () => {
+    if (!state.three.ready) return;
+    state.three.camera.position.set(0, 2.5, 6.2);
+    state.three.controls.target.set(0, 0, 0);
+    state.three.controls.update();
   });
 
   const toggles = [

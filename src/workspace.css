@@ -184,6 +184,43 @@ body[data-entry-mode] .mode-panel h1 { font-size: 1.65rem; line-height: 1.25; ma
 .launch-phase-step.active { border-left-color: var(--accent); }
 .replay-controls { border-top: 1px solid var(--line); padding-top: .85rem; }
 .replay-hud { padding-top: .65rem; }
+#timeMode .time-machine-grid { grid-template-columns: minmax(0,1fr) minmax(280px,340px); gap: 1.5rem; align-items: start; }
+#timeMode .time-machine-grid > .panel { min-width: 0; border: 0; border-radius: 0; padding: 0; background: transparent; }
+#timeMode .time-intro-panel { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; }
+#timeMode h1 { font-size: 1.8rem; margin: .3rem 0; line-height: 1.2; }
+#timeMode .time-lede { max-width: 80ch; color: var(--muted); font-size: .94rem; }
+#timeMode .time-controls { padding: 1rem 0; background: transparent; border: 0; }
+#timeMode .time-controls strong { background: transparent; border: 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+#timeMode .time-toggle-row { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; }
+#timeMode .compact-check { background: transparent; border: 0; padding: 0; }
+#timeMode .time-orbit-panel { grid-column: 1; grid-row: 2; }
+#timeMode .time-summary-panel { grid-column: 2; grid-row: 2; border-left: 1px solid var(--line); padding-left: 1.25rem; }
+#timeMode .compare-grid { grid-template-columns: 1fr; gap: 1rem; }
+#timeMode .compare-card { background: transparent; border: 0; padding: 0 0 1rem; border-bottom: 1px solid var(--line); border-radius: 0; }
+#timeMode .compare-card p { font-size: .875rem; line-height: 1.7; color: var(--muted); }
+#timeMode .compare-card strong { color: var(--text); font-variant-numeric: tabular-nums; }
+#timeMode .difference-card { margin-top: 0; }
+#timeMode .time-machine-grid > .panel:last-child { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1rem; }
+#timeMode .time-orbit-panel .orbit-scene { height: 480px; min-height: 480px; max-height: 480px; contain: layout paint size; }
+#timeMode .time-view-caption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: .8rem 0; font-size: .85rem; }
+#timeMode .time-view-caption button { flex-shrink: 0; }
+#timeMode .time-intro-panel button { display: inline-flex; gap: .5rem; align-items: center; justify-content: center; min-width: 0; }
+#timeMode .time-orbit-panel .viewer-actions { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: .75rem; }
+#timeMode .time-orbit-panel .panel-heading { display: grid; grid-template-columns: 1fr; }
+#timeMode .time-orbit-panel .viewer-toggle { border: 0; background: transparent; padding: 0; }
+#timeMode #timeResetCamera { margin-left: auto; background: transparent; color: var(--text); border: 1px solid var(--line); }
+@media (max-width: 1000px) {
+  #timeMode .time-machine-grid { grid-template-columns: minmax(0,1fr); }
+  #timeMode .time-summary-panel { grid-column: 1; grid-row: 3; border-left: 0; padding-left: 0; }
+  #timeMode .compare-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  #timeMode .time-controls { grid-template-columns: minmax(0,1fr) auto; }
+  #timeMode .time-controls button { grid-column: 1 / -1; }
+  #timeMode .time-orbit-panel .orbit-scene { height: 360px; min-height: 360px; max-height: 360px; }
+  #timeMode .compare-grid { grid-template-columns: 1fr; }
+  #timeMode .time-view-caption { flex-wrap: wrap; }
+}
 #studioMode .studio-command-hero h1 { font-size: 1.8rem; line-height: 1.2; margin: .3rem 0 .75rem; }
 #studioMode .command-actions button { display: inline-flex; align-items: center; gap: .5rem; }
 #studioMode .mission-studio { grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) minmax(330px, 390px); gap: 1.5rem; margin-top: 1.25rem; }
