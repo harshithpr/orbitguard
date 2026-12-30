@@ -184,6 +184,37 @@ body[data-entry-mode] .mode-panel h1 { font-size: 1.65rem; line-height: 1.25; ma
 .launch-phase-step.active { border-left-color: var(--accent); }
 .replay-controls { border-top: 1px solid var(--line); padding-top: .85rem; }
 .replay-hud { padding-top: .65rem; }
+#weatherMode .weather-ops-grid { gap: 1.5rem; }
+#weatherMode :is(.weather-ops-grid > .panel,.weather-detail-grid > .panel) { background: transparent; border: 0; border-radius: 0; padding: 0; min-width: 0; }
+#weatherMode .weather-intro-panel { border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; }
+#weatherMode h1 { font-size: 1.8rem; line-height: 1.2; margin: .3rem 0; }
+#weatherMode h2 { font-size: 1.15rem; }
+#weatherMode .weather-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+#weatherMode .weather-actions button { display: inline-flex; gap: .5rem; align-items: center; }
+#weatherMode #downloadWeatherSnapshot { background: transparent; color: var(--text); border: 1px solid var(--line); }
+#weatherMode .weather-status { background: transparent; border: 0; padding: .7rem 0; color: var(--accent); overflow-wrap: anywhere; }
+#weatherMode .time-lede { color: var(--muted); max-width: 85ch; font-size: .94rem; }
+#weatherMode .weather-metrics-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 0; border-bottom: 1px solid var(--line); padding-bottom: 1rem; }
+#weatherMode .weather-metric { background: transparent; border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: .75rem 1rem; min-width: 0; }
+#weatherMode .weather-metric:last-child { border-right: 0; }
+#weatherMode .weather-metric strong { font-size: 1.4rem; overflow-wrap: anywhere; }
+#weatherMode .weather-detail-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; }
+#weatherMode .weather-detail-grid > .panel { border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; }
+#weatherMode .ground-station-panel { border-top: 1px solid var(--line); padding-top: 1.25rem; }
+#weatherMode .ground-controls { grid-template-columns: repeat(4,minmax(0,1fr)) auto; }
+#weatherMode .ground-controls > * { min-width: 0; }
+#weatherMode .alert-list { max-height: 360px; overflow: auto; }
+#weatherMode .solar-cycle-chart svg text { fill: var(--muted); font-size: 12px; }
+#weatherMode .time-note { background: transparent; border: 0; border-left: 2px solid var(--line); border-radius: 0; font-size: .85rem; }
+@media (max-width: 1100px) {
+  #weatherMode .weather-metrics-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #weatherMode .ground-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 700px) {
+  #weatherMode .weather-metrics-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #weatherMode .weather-metric { border-right: 0; padding: .75rem .5rem; }
+  #weatherMode .weather-detail-grid, #weatherMode .ground-controls { grid-template-columns: minmax(0,1fr); }
+}
 #timeMode .time-machine-grid { grid-template-columns: minmax(0,1fr) minmax(280px,340px); gap: 1.5rem; align-items: start; }
 #timeMode .time-machine-grid > .panel { min-width: 0; border: 0; border-radius: 0; padding: 0; background: transparent; }
 #timeMode .time-intro-panel { grid-column: 1 / -1; border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; }

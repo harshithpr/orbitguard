@@ -102,6 +102,7 @@ async function fetchJson(url, { ttl = CACHE_TTL_MS } = {}) {
 }
 
 function parseFinite(value, fallback = null) {
+  if (value === null || value === undefined || value === "") return fallback;
   const number = Number(value);
   return Number.isFinite(number) ? number : fallback;
 }
@@ -118,9 +119,8 @@ function latestSolarWindRow(rows) {
     return null;
   }
 
-  return [...rows]
-    .reverse()
-    .find((row) => Array.isArray(row) && Number.isFinite(Number(row[1])) && Number.isFinite(Number(row[2])));
+  return latestObject(rows, "time_tag", row => row.active === true &&
+    parseFinite(row.proton_speed) > 0 && parseFinite(row.proton_density) !== null);
 }
 
 export function geomagneticStormLevel(kpValue) {
@@ -207,7 +207,7 @@ export async function getSpaceWeather() {
   const [kpResult, f107Result, plasmaResult, alertsResult, cycleResult] = await Promise.allSettled([
     fetchJson(`${SWPC_JSON_BASE}/planetary_k_index_1m.json`),
     fetchJson(`${SWPC_JSON_BASE}/f107_cm_flux.json`, { ttl: 30 * 60 * 1000 }),
-    fetchJson(`${SWPC_PRODUCTS_BASE}/solar-wind/plasma-1-day.json`),
+    fetchJson(`${SWPC_JSON_BASE}/rtsw/rtsw_wind_1m.json`),
     fetchJson(`${SWPC_PRODUCTS_BASE}/alerts.json`),
     fetchJson(`${SWPC_JSON_BASE}/solar-cycle/observed-solar-cycle-indices.json`, { ttl: 12 * 60 * 60 * 1000 })
   ]);
@@ -222,26 +222,28 @@ export async function getSpaceWeather() {
     .map((result) => result.reason.message);
 
   const kpEntry = latestObject(kpData, "time_tag", (row) => parseFinite(row.estimated_kp ?? row.kp_index ?? Number.parseFloat(row.kp)) !== null);
-  const kpValue = parseFinite(kpEntry?.estimated_kp ?? kpEntry?.kp_index ?? Number.parseFloat(kpEntry?.kp), 0);
-  const stormLevel = geomagneticStormLevel(kpValue);
+  const kpValue = parseFinite(kpEntry?.estimated_kp ?? kpEntry?.kp_index ?? Number.parseFloat(kpEntry?.kp));
+  const stormLevel = kpValue === null ? { code: "Unavailable", label: "Kp feed unavailable" } : geomagneticStormLevel(kpValue);
   const f107Entry = latestObject(f107Data, "time_tag", (row) => parseFinite(row.flux) > 0);
-  const f107Flux = parseFinite(f107Entry?.flux, 110);
+  const f107Flux = parseFinite(f107Entry?.flux);
   const f107Mean = parseFinite(f107Entry?.ninety_day_mean, null);
   const plasmaEntry = latestSolarWindRow(plasmaData);
   const solarWind = plasmaEntry
     ? {
-        observedAt: plasmaEntry[0],
-        densityPcm3: parseFinite(plasmaEntry[1], 0),
-        speedKmS: parseFinite(plasmaEntry[2], 0),
-        temperatureK: parseFinite(plasmaEntry[3], 0)
+        observedAt: `${plasmaEntry.time_tag}Z`,
+        source: plasmaEntry.source,
+        densityPcm3: parseFinite(plasmaEntry.proton_density),
+        speedKmS: parseFinite(plasmaEntry.proton_speed),
+        temperatureK: parseFinite(plasmaEntry.proton_temperature)
       }
     : {
         observedAt: null,
-        densityPcm3: 0,
-        speedKmS: 0,
-        temperatureK: 0
+        densityPcm3: null,
+        speedKmS: null,
+        temperatureK: null
       };
-  const multiplier = dragMultiplier(kpValue, f107Flux);
+  const hasDragInputs = kpValue !== null && f107Flux !== null;
+  const multiplier = hasDragInputs ? dragMultiplier(kpValue, f107Flux) : null;
   const timelineChange = multiplier >= 1 ? clamp((1 - 1 / multiplier) * 100, 0, 82) : -clamp((1 / multiplier - 1) * 100, 0, 75);
   const cyclePoints = yearlySolarCyclePoints(cycleData);
   const minimumBaseline = 70;
@@ -249,38 +251,39 @@ export async function getSpaceWeather() {
 
   return {
     ok: errors.length < 5,
+    availability: { alerts: alertsResult.status === "fulfilled" },
     generatedAt: new Date().toISOString(),
     sources: {
       kp: `${SWPC_JSON_BASE}/planetary_k_index_1m.json`,
       f107: `${SWPC_JSON_BASE}/f107_cm_flux.json`,
-      solarWind: `${SWPC_PRODUCTS_BASE}/solar-wind/plasma-1-day.json`,
+      solarWind: `${SWPC_JSON_BASE}/rtsw/rtsw_wind_1m.json`,
       alerts: `${SWPC_PRODUCTS_BASE}/alerts.json`,
       solarCycle: `${SWPC_JSON_BASE}/solar-cycle/observed-solar-cycle-indices.json`
     },
     kp: {
       value: kpValue,
       label: kpEntry?.kp || String(kpValue),
-      observedAt: kpEntry?.time_tag || null,
+      observedAt: kpEntry?.time_tag ? `${kpEntry.time_tag}Z` : null,
       stormLevel
     },
     f107: {
       flux: f107Flux,
       ninetyDayMean: f107Mean,
-      observedAt: f107Entry?.time_tag || null,
+      observedAt: f107Entry?.time_tag ? `${f107Entry.time_tag}Z` : null,
       reportingSchedule: f107Entry?.reporting_schedule || null,
-      percentAboveSolarMinimum: solarCyclePercentAboveMinimum
+      percentAboveSolarMinimum: f107Flux === null ? null : solarCyclePercentAboveMinimum
     },
     solarWind,
     activeAlerts: alertSummary(alertsData),
     drag: {
       multiplier,
-      deorbitTimelineChangePercent: timelineChange,
+      deorbitTimelineChangePercent: hasDragInputs ? timelineChange : null,
       interpretation:
-        timelineChange >= 0
+        !hasDragInputs ? "Drag estimate unavailable: Kp or F10.7 data missing." : timelineChange >= 0
           ? `Educational drag model estimates natural deorbit timelines are about ${Math.round(timelineChange)}% shorter than a quiet solar-minimum baseline.`
           : `Educational drag model estimates natural deorbit timelines are about ${Math.abs(Math.round(timelineChange))}% longer than a quiet solar-minimum baseline.`
     },
-    altitudeImpacts: buildAltitudeImpacts(multiplier),
+    altitudeImpacts: hasDragInputs ? buildAltitudeImpacts(multiplier) : [],
     solarCycle: {
       points: cyclePoints,
       currentCycle: "Solar Cycle 25",
@@ -343,7 +346,7 @@ function openMeteoUrl(station) {
   );
   url.searchParams.set("hourly", ["precipitation", "cloud_cover", "wind_speed_10m", "visibility"].join(","));
   url.searchParams.set("forecast_days", "2");
-  url.searchParams.set("timezone", "auto");
+  url.searchParams.set("timezone", "GMT");
   return url;
 }
 
@@ -384,7 +387,7 @@ function nextClearWindow(hourly) {
   const now = Date.now();
 
   for (let index = 0; index < hourly.time.length; index += 1) {
-    const time = new Date(hourly.time[index]).getTime();
+    const time = new Date(`${hourly.time[index]}Z`).getTime();
     const hoursFromNow = (time - now) / 3_600_000;
 
     if (hoursFromNow < 0) {
@@ -421,7 +424,7 @@ async function fetchOpenMeteoConditions(station) {
 
   return {
     source: "Open-Meteo",
-    observedAt: current.time ? new Date(current.time).toISOString() : new Date().toISOString(),
+    observedAt: current.time ? new Date(`${current.time}Z`).toISOString() : null,
     current: {
       condition: weatherCodeLabel(current.weather_code),
       temperatureC: parseFinite(current.temperature_2m, null),

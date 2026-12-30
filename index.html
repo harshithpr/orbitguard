@@ -947,17 +947,18 @@
             <div class="panel-heading">
               <div>
                 <p class="eyebrow">Operator-style risk monitor</p>
-                <h2>Space Weather + Ground Station Weather</h2>
+                <h1>Weather Operations</h1>
               </div>
               <div class="weather-actions">
-                <button id="weatherRefresh" type="button">Refresh Live Feeds</button>
-                <button id="downloadWeatherSnapshot" type="button">Download Weather Snapshot</button>
+                <button id="weatherRefresh" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#RefreshCw"/></svg>Refresh Feeds</button>
+                <button id="downloadWeatherSnapshot" type="button"><svg class="icon" aria-hidden="true"><use href="public/icons.svg#FileText"/></svg>Export Snapshot</button>
               </div>
             </div>
             <p class="time-lede">
               OrbitGuard combines NOAA space weather data with ground-station weather to estimate drag risk, Ka-band rain fade, optical tracking quality, antenna wind status, and laser communication availability.
             </p>
-            <p id="weatherStatus" class="weather-status">Loading live weather feeds...</p>
+            <p id="weatherStatus" class="weather-status" role="status">Loading live weather feeds...</p>
+            <p class="panel-note">NOAA observations and modeled ground conditions. Operational scores are educational estimates, not flight-safety guidance. Feeds are cached briefly; refresh does not create a new observation.</p>
           </article>
 
           <section class="weather-metrics-grid" aria-label="Space weather metrics">

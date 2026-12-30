@@ -1781,7 +1781,7 @@ function selectedGroundWeather() {
 }
 
 async function fetchJsonEndpoint(url) {
-  const response = await fetch(url);
+  const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
 
   if (!response.ok) {
     throw new Error(`${url} returned ${response.status}`);
@@ -1797,17 +1797,20 @@ async function fetchJsonEndpoint(url) {
 }
 
 async function loadWeatherData() {
+  if (state.weather.loading) return;
   state.weather.loading = true;
   state.weather.error = null;
   renderWeatherLoading();
 
   try {
-    const [space, groundNetwork] = await Promise.all([
+    const [space, groundNetwork] = await Promise.allSettled([
       fetchJsonEndpoint("/api/v1/weather/space"),
       fetchJsonEndpoint("/api/v1/weather/ground?station=all")
     ]);
-    state.weather.space = space;
-    state.weather.groundNetwork = groundNetwork;
+    if (space.status === "fulfilled") state.weather.space = space.value;
+    if (groundNetwork.status === "fulfilled") state.weather.groundNetwork = groundNetwork.value;
+    const failed = [space.status === "rejected" ? "Space weather refresh failed" : "", groundNetwork.status === "rejected" ? "Ground network refresh failed" : ""].filter(Boolean);
+    state.weather.error = failed.length ? `${failed.join(". ")}. Any retained readings are from the previous fetch.` : null;
     state.weather.selectedGround = null;
     state.weather.loading = false;
     renderWeather();
@@ -1815,20 +1818,24 @@ async function loadWeatherData() {
     state.weather.loading = false;
     state.weather.error = error.message;
     renderWeather();
+  } finally {
+    for (const button of [elements.weatherRefresh, elements.weatherRefreshDashboard]) button.disabled = false;
   }
 }
 
 async function loadCustomGroundStation() {
+  if (state.weather.loading) return;
   const lat = Number(elements.customGroundLat.value);
   const lon = Number(elements.customGroundLon.value);
 
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+  if (!elements.customGroundLat.value.trim() || !elements.customGroundLon.value.trim() || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     elements.weatherStatus.textContent = "Enter a valid latitude and longitude for the custom station.";
     return;
   }
 
   const name = elements.customGroundName.value.trim() || "Custom Station";
   state.weather.loading = true;
+  state.weather.error = null;
   elements.weatherStatus.textContent = "Loading custom ground station weather...";
 
   try {
@@ -1837,8 +1844,8 @@ async function loadCustomGroundStation() {
       lat: String(lat),
       lon: String(lon)
     });
-    state.weather.selectedStation = "custom";
     state.weather.selectedGround = await fetchJsonEndpoint(`/api/v1/weather/ground?${params}`);
+    state.weather.selectedStation = "custom";
     state.weather.loading = false;
     renderWeather();
   } catch (error) {
@@ -1849,6 +1856,7 @@ async function loadCustomGroundStation() {
 }
 
 function renderWeatherLoading() {
+  for (const button of [elements.weatherRefresh, elements.weatherRefreshDashboard]) button.disabled = state.weather.loading;
   if (elements.weatherStatus) {
     elements.weatherStatus.textContent = "Loading live NOAA and ground-station weather feeds...";
   }
@@ -1873,7 +1881,6 @@ function renderDashboardWeather() {
   if (state.weather.error) {
     elements.weatherUpdated.textContent = "Weather feed error";
     elements.groundStationDigest.textContent = state.weather.error;
-    return;
   }
 
   if (!space) {
@@ -1888,13 +1895,13 @@ function renderDashboardWeather() {
   const timelineChange = space.drag?.deorbitTimelineChangePercent ?? 0;
 
   elements.weatherUpdated.textContent = `Updated ${observedTime(space.generatedAt)}`;
-  elements.dashKpValue.textContent = decimal(kp, 1);
+  elements.dashKpValue.textContent = space.kp?.observedAt ? decimal(kp, 1) : "Unavailable";
   elements.dashKpLevel.textContent = `${space.kp?.stormLevel?.code || "G0"} - ${space.kp?.stormLevel?.label || "Quiet"}`;
-  elements.dashF107Value.textContent = `${Math.round(f107)} sfu`;
+  elements.dashF107Value.textContent = space.f107?.observedAt ? `${Math.round(f107)} sfu` : "Unavailable";
   elements.dashF107Note.textContent = `${signedPercent(space.f107?.percentAboveSolarMinimum || 0)} vs solar-min baseline`;
   elements.dashSolarWindValue.textContent = wind ? `${Math.round(wind)} km/s` : "-";
   elements.dashSolarWindNote.textContent = `${decimal(density || 0, 1)} p/cm³ particle density`;
-  elements.dashDragValue.textContent = signedPercent(timelineChange);
+  elements.dashDragValue.textContent = space.drag?.multiplier == null ? "Unavailable" : signedPercent(timelineChange);
   elements.dashDragNote.textContent = "Estimated LEO lifetime change";
 
   if (ground?.ok) {
@@ -1915,13 +1922,10 @@ function renderWeatherOps() {
   const space = state.weather.space;
   const ground = selectedGroundWeather();
 
-  if (state.weather.error) {
-    elements.weatherStatus.textContent = `Weather feed error: ${state.weather.error}`;
-    return;
-  }
-
   if (!space) {
-    renderWeatherLoading();
+    elements.weatherStatus.textContent = state.weather.error || "Space weather unavailable. Refresh to retry.";
+    renderGroundStation(ground);
+    renderGroundNetwork();
     return;
   }
 
@@ -1931,24 +1935,27 @@ function renderWeatherOps() {
   const alertCount = space.activeAlerts?.length || 0;
   const stormColor = weatherSeverityColor(storm.code);
 
-  elements.weatherStatus.textContent = `Live feeds loaded from NOAA SWPC and ground weather APIs. Space weather generated ${observedTime(space.generatedAt)}.`;
-  elements.weatherKpValue.textContent = decimal(space.kp?.value || 0, 1);
+  const unavailable = [!space.kp?.observedAt && "Kp", !space.f107?.observedAt && "F10.7", !space.solarWind?.observedAt && "solar wind"].filter(Boolean);
+  const stationCount = state.weather.groundNetwork?.stations?.filter(item => item.ok).length || 0;
+  elements.weatherStatus.textContent = `${state.weather.error || ""} NOAA fetched ${observedTime(space.generatedAt)}. ${stationCount} ground stations available.${unavailable.length ? ` Missing: ${unavailable.join(", ")}.` : ""}${space.errors?.length ? " Some NOAA feeds are unavailable." : ""}`;
+  elements.weatherKpValue.textContent = space.kp?.observedAt ? decimal(space.kp.value, 1) : "Unavailable";
   elements.weatherKpNote.textContent = `Observed ${observedTime(space.kp?.observedAt)}`;
   elements.weatherStormLevel.textContent = storm.code;
   elements.weatherStormLevel.style.color = stormColor;
   elements.weatherStormNote.textContent = storm.label;
-  elements.weatherF107Value.textContent = `${Math.round(space.f107?.flux || 0)} sfu`;
-  elements.weatherF107Note.textContent = `${signedPercent(space.f107?.percentAboveSolarMinimum || 0)} vs solar minimum; 90-day mean ${Math.round(space.f107?.ninetyDayMean || 0) || "-"}`;
+  elements.weatherF107Value.textContent = space.f107?.observedAt ? `${Math.round(space.f107.flux)} sfu` : "Unavailable";
+  elements.weatherF107Note.textContent = `Observed ${observedTime(space.f107?.observedAt)}; 90-day mean ${Math.round(space.f107?.ninetyDayMean || 0) || "unavailable"}`;
   elements.weatherSolarWindValue.textContent = solarWind.speedKmS ? `${Math.round(solarWind.speedKmS)} km/s` : "-";
   elements.weatherSolarWindNote.textContent = `${decimal(solarWind.densityPcm3 || 0, 1)} p/cm³, observed ${observedTime(solarWind.observedAt)}`;
-  elements.weatherDragMultiplier.textContent = `${decimal(space.drag?.multiplier || 1, 2)}x`;
+  elements.weatherDragMultiplier.textContent = space.drag?.multiplier == null ? "Unavailable" : `${decimal(space.drag.multiplier, 2)}x`;
   elements.weatherDragNote.textContent = space.drag?.interpretation || "Drag model unavailable.";
-  elements.weatherAlertCount.textContent = numberFormat(alertCount);
-  elements.weatherAlertNote.textContent = alertCount ? "Review current NOAA messages below" : "No active alerts returned";
+  elements.weatherAlertCount.textContent = space.availability?.alerts === false ? "Unavailable" : numberFormat(alertCount);
+  elements.weatherAlertNote.textContent = space.availability?.alerts === false ? "NOAA alert feed unavailable" : alertCount ? "Review current NOAA messages below" : "No active alerts returned";
 
   renderDragImpactBands(space);
   renderSolarCycle(space);
   renderSpaceWeatherAlerts(space);
+  if (space.availability?.alerts === false) elements.spaceWeatherAlerts.textContent = "NOAA alert feed unavailable. Refresh to retry.";
   renderStarlinkIncident(space);
   renderGroundStation(ground);
   renderGroundNetwork();
@@ -2070,6 +2077,7 @@ function renderStarlinkIncident(space) {
 
 function renderGroundStation(ground) {
   if (!ground?.ok) {
+    for (const id of ["groundCondition", "groundTemperature", "groundRain", "groundRainNote", "groundClouds", "groundOpticalNote", "groundWind", "groundWindNote", "groundVisibility", "groundLaserNote", "kaAttenuation", "kaAttenuationNote", "opticalScore", "opticalScoreNote", "antennaStatus", "antennaStatusNote", "laserStatus", "clearWindow"]) elements[id].textContent = "Unavailable";
     elements.groundStationName.textContent = "Ground station weather unavailable";
     elements.groundStationMeta.textContent = ground?.error || "Waiting for ground station network data.";
     elements.groundPrimaryStatus.textContent = "Unavailable";
